@@ -20,8 +20,8 @@ Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de
 
 **Parte I · Antes de empezar**
 
-1. Instalar sin romper nada
-2. Elegir una librería
+1. [Instalar sin romper nada](capitulos/01-instalar.md)
+2. [Elegir una librería](capitulos/02-elegir.md)
 
 **Parte II · NumPy**
 

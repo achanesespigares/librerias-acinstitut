@@ -26,7 +26,7 @@ Al final hay ejercicios, y el solucionario va aparte.
 
 ## El taller
 
-En cada capítulo hay un sitio para escribir código y ejecutarlo. Python y pandas funcionan **dentro de tu navegador**: no instalas nada, y lo que escribes no sale de tu aparato.
+En casi todos los capítulos hay un sitio para escribir código y ejecutarlo. Python y pandas funcionan **dentro de tu navegador**: no instalas nada, y lo que escribes no sale de tu aparato.
 
 La primera vez tarda, porque descarga unos 14 MB. Si vas con datos del móvil, tenlo en cuenta.
 

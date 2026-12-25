@@ -7,7 +7,7 @@ import json, pathlib, re, shutil, html
 from markdown_it import MarkdownIt
 RAIZ = pathlib.Path(__file__).resolve().parent.parent; SAL = RAIZ / "vista"
 md = MarkdownIt("commonmark", {"html": True}).enable(["table"])
-PARTES = [("", ["index", "00-como-leer"]), ("pandas", ["12-agrupar"])]
+PARTES = [("", ["index", "00-como-leer"]), ("Antes de empezar", ["01-instalar", "02-elegir"]), ("pandas", ["12-agrupar"])]
 idc = lambda f: "inicio" if f == "index" else "c-" + f
 def formula(m):
     """Las fórmulas del libro son sumas cortas: basta con letras en cursiva y dos símbolos."""
@@ -99,8 +99,8 @@ li{{margin:.35em 0}}.mat{{font-family:Georgia,'Times New Roman',serif;font-size:
 <header>{logo}<strong>Librerías</strong><span class="pil">Capítulo piloto</span><button>Capítulos</button></header>
 <main><nav aria-label="Capítulos">{"".join(nav)}</nav><div>{"".join(arts)}</div></main>
 <script type="module">
-import grupos from "./widgets/grupos.mjs"; import taller from "./widgets/taller.mjs"; import rutas from "./widgets/rutas.mjs"; import hilo from "./widgets/hilo.mjs";
-const W = {{ grupos, taller, rutas, hilo }};
+import carpetas from "./widgets/carpetas.mjs"; import elige from "./widgets/elige.mjs"; import grupos from "./widgets/grupos.mjs"; import taller from "./widgets/taller.mjs"; import rutas from "./widgets/rutas.mjs"; import hilo from "./widgets/hilo.mjs";
+const W = {{ carpetas, elige, grupos, taller, rutas, hilo }};
 const N = document.querySelector("nav"), B = document.querySelector("header button");
 function ve() {{
   const id = decodeURIComponent(location.hash.slice(1)) || "inicio", a = document.getElementById(id) || document.getElementById("inicio");

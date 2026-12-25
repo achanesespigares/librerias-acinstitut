@@ -26,6 +26,10 @@ project:
   toc:
     - file: index.md
     - file: capitulos/00-como-leer.md
+    - title: Parte I · Antes de empezar
+      children:
+        - file: capitulos/01-instalar.md
+        - file: capitulos/02-elegir.md
     - title: Parte III · pandas
       children:
         - file: capitulos/12-agrupar.md
