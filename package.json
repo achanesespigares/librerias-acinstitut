@@ -1,7 +1,7 @@
 {
   "name": "librerias-acinstitut",
   "version": "0.1.0",
-  "description": "Mirar y ver · Librerías de Python · cómo piensa una tabla · AC Institut (Jupyter Book 2 / MyST)",
+  "description": "Mirar y ver · Python · cómo piensa una tabla. Volumen 2: Las librerías",
   "scripts": {
     "build": "myst build --html",
     "start": "myst start"

@@ -1,6 +1,8 @@
-# Mirar y ver · Librerías de Python · cómo piensa una tabla
+# Mirar y ver · Python · cómo piensa una tabla. Volumen 2: Las librerías
 
-Libro de librerías de Python (pandas, NumPy, Matplotlib…) de la colección «Mirar y ver» (AC Institut): Jupyter Book 2 (motor MyST), dos rutas (base y «A fondo»). Siete partes y 26 capítulos previstos; está escrito el 12, «Agrupar».
+Segundo volumen del libro de Python: pandas, NumPy, Matplotlib y otras librerías. El [volumen 1, el lenguaje](https://python.antonychanes.com), va de cero al PCEP y al PCAP.
+
+Se lee en <https://librerias.antonychanes.com>. Es de la colección «Mirar y ver» (AC Institut): Jupyter Book 2 (motor MyST), dos rutas (base y «A fondo»). Siete partes y 26 capítulos previstos; está escrito el 12, «Agrupar».
 
 ```
 capitulos/                 un fichero por capítulo

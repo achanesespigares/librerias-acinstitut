@@ -1,15 +1,22 @@
 ---
-title: Mirar y ver · Librerías de Python
-subtitle: cómo piensa una tabla
+title: Mirar y ver · Python · cómo piensa una tabla
+subtitle: Volumen 2 · Las librerías
+description: "Libro gratuito de Python de AC Institut, volumen 2: tablas con pandas, cálculo con NumPy, gráficos, archivos y dos proyectos, con cada paso a la vista."
 ---
 
 Un bucle mira los datos de uno en uno. Una librería los mira todos a la vez. En este libro se ve qué hace por dentro, para que no sea magia.
 
-:::{note} Por dónde empezar
-Hace falta saber lo básico de Python: listas, bucles, funciones y diccionarios. Está en el [libro de Python](https://python.antonychanes.com).
+:::{important} Este es el volumen 2
+Empieza donde acaba el primero. Hace falta saber usar listas, bucles, funciones y diccionarios.
 
-El libro se está escribiendo. Hoy está el capítulo 12, [Agrupar](capitulos/12-agrupar.md). Antes, si quieres, mira [cómo leer este libro](capitulos/00-como-leer.md).
+Si aún no lo sabes, empieza por el **[Volumen 1 · El lenguaje](https://python.antonychanes.com)**: Python desde cero, hasta el PCEP y el PCAP.
 :::
+
+:::{note} Se está escribiendo
+Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de empezar, mira [cómo leer este libro](capitulos/00-como-leer.md).
+:::
+
+## Los 26 capítulos
 
 **Parte I · Antes de empezar**
 

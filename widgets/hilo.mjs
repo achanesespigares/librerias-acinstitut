@@ -19,7 +19,7 @@ const ESTILOS = `
 `;
 const COLECCION = "https://mirar-y-ver.antonychanes.com/coleccion.json";
 const NOMBRES = { python: "Python", r: "R", julia: "Julia", sage: "SageMath", lean: "Lean 4", matlab: "MATLAB",
-  sql: "SQL", c: "C", cpp: "C++", rust: "Rust", haskell: "Haskell", go: "Go", rattle: "Rattle", mojo: "Mojo", typescript: "TypeScript", git: "Git y GitHub", ia: "IA", ciberseguridad: "Ciberseguridad", frontend: "FrontEnd", librerias: "Librerías de Python" };
+  sql: "SQL", c: "C", cpp: "C++", rust: "Rust", haskell: "Haskell", go: "Go", rattle: "Rattle", mojo: "Mojo", typescript: "TypeScript", git: "Git y GitHub", ia: "IA", ciberseguridad: "Ciberseguridad", frontend: "FrontEnd", librerias: "Python · Volumen 2" };
 const RESERVA = Object.fromEntries(Object.entries(NOMBRES).map(([k, nombre]) =>
   [k, { nombre, web: "https://" + k + ".antonychanes.com", publicado: true }]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
