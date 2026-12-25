@@ -67,3 +67,32 @@ def lector(c, texto, mira):
             k.append(cols.index(d))
         casos["".join(map(str, u))] = [k, [f[0] for f in m["filas"]]]
     return {"pandas": pd.__version__, "cols": cols, "casos": casos}
+
+
+def corta(t, mira):
+    m = mira(t); k = len(m["indice"])
+    return {"cols": m["columnas"], "num": m["num"], "f": [f[k:] for f in m["filas"]]}
+
+
+def juntar(c, ns, mira):
+    """De cada fila del resultado, qué fila de la izquierda y cuál de la derecha la han hecho. Lo dice pandas, con dos columnas de paso."""
+    L, D, k = eval(c["izq"], ns), eval(c["der"], ns), c["clave"]
+    for v in c["variantes"]:
+        r = eval(v["codigo"], ns); p = L.assign(_i=range(len(L))).merge(D.assign(_j=range(len(D))), on=k, how=v["how"])
+        assert p.drop(columns=["_i", "_j"]).equals(r), v["codigo"]
+        v["sal"] = corta(r[c["ver"]], mira); v["de"] = [[None if pd.isna(x) else int(x) for x in f] for f in p[["_i", "_j"]].to_numpy()]
+    c["tablas"] = [{"n": c["izq"], **corta(L[c["verIzq"]], mira)}, {"n": c["der"], **corta(D, mira)}]
+
+
+def forma(c, ns, mira):
+    """Las tres vistas de los mismos datos: ancha, larga y otra vez ancha."""
+    for v in c["vistas"]: v["tabla"] = corta(eval(v["codigo"], ns), mira)
+
+
+def calendario(c, ns):
+    """Los montones de cada código, y en cuál cae cada fecha."""
+    t = ns["clases"]; c["dias"] = [[d.strftime("%Y-%m-%d"), int(h)] for d, h in zip(t["dia"], t["horas"])]
+    for v in c["variantes"]:
+        r = eval(v["codigo"], ns); v["sal"] = [[str(i.date()) if hasattr(i, "date") else str(i), int(x)] for i, x in r.items()]
+        q = [str(x) for x in eval(v["cae"], ns)]; e = [x[0] for x in v["sal"]]; v["en"] = [e.index(x) for x in q]
+        assert all(sum(h for (_, h), k in zip(c["dias"], v["en"]) if k == i) == x[1] for i, x in enumerate(v["sal"])), v["codigo"]

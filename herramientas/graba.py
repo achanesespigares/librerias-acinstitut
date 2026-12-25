@@ -86,6 +86,9 @@ def main(escribe):
                 for x in c["variantes"]: x["escenas"] = tablas.escenas(x, lambda: prepara(programa(c.get("programa", "12-agrupar"))), mira)
             elif m[2] == "lector":
                 c["texto"] = (RAIZ / "datos" / c["archivo"]).read_text().strip(); c["visto"] = tablas.lector(c, c["texto"], mira)
+            elif m[2] == "juntar": tablas.juntar(c, prepara(programa(c["programa"])), mira)
+            elif m[2] == "forma": tablas.forma(c, prepara(programa(c["programa"])), mira)
+            elif m[2] == "calendario": tablas.calendario(c, prepara(programa(c["programa"])))
             else: return m[0]
             return m[1] + json.dumps(c, ensure_ascii=False) + "\n```"
         n = re.sub(r"(```\{anywidget\} \.\./widgets/(\w+)\.mjs\n)(\{.*?\})\n```", pon, t, flags=re.S)

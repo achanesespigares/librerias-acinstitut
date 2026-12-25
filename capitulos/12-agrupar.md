@@ -220,7 +220,7 @@ Con el nombre entre comillas, pandas hace todos los montones de una pasada, sin 
 
 Ya sabes que el 2A va mejor. Quieres avisar a su tutor, y en la tabla de alumnos no está.
 
-Está en **otra tabla**, con una fila por grupo. ¿Cómo se juntan las dos sin copiar a mano? Es el capítulo 13.
+Está en **otra tabla**, con una fila por grupo. ¿Cómo se juntan las dos sin copiar a mano? Es el [capítulo 13](13-juntar.md).
 
 ## Ejercicios
 

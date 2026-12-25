@@ -38,9 +38,9 @@ Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de
 10. [Cambiar una tabla](capitulos/10-cambiar.md)
 11. [Lo que falta](capitulos/11-lo-que-falta.md)
 12. [Agrupar](capitulos/12-agrupar.md)
-13. Juntar dos tablas
-14. Ancha o larga
-15. Fechas (A fondo)
+13. [Juntar dos tablas](capitulos/13-juntar.md)
+14. [Ancha o larga](capitulos/14-ancha-larga.md)
+15. [Fechas](capitulos/15-fechas.md) (A fondo)
 
 **Parte IV · Dibujar**
 
