@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Ejecuta con pandas el código de cada visualizador y guarda en el capítulo lo que sale («visto»).
+
+    pip install pandas==3.1.2 && python3 herramientas/graba.py          # escribe
+    python3 herramientas/graba.py --mira                                # solo dice si algo ha cambiado
+"""
+import json, pathlib, re, sys
+import pandas as pd
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+T = (RAIZ / "widgets/taller.mjs").read_text()
+exec(re.search(r"# <mira>\n(.*?)# </mira>", T, re.S)[1])            # mira() y ejecuta(), las mismas del navegador
+DATOS = (RAIZ / "programas/12-agrupar.py").read_text().split("\nprint")[0].strip()
+
+
+def tabla():
+    ns = {}; exec(DATOS, ns); return ns
+
+
+def num(x, d=None):
+    s = f"{round(float(x), 6):.2f}" if d is None else f"{x:.{d}f}"
+    return s
+
+
+def cuenta(que, g, col):
+    v = [float(x) for x in g[col].dropna()] if col else []
+    if que == "mean":
+        return ["(" + " + ".join(num(x, 1) for x in v) + f") / {len(v)}", num(sum(v) / len(v))] if v else ["ninguna nota", "NaN"]
+    if que == "count": return ["notas que hay", str(len(v))]
+    if que == "size": return ["filas", str(len(g))]
+    if que == "max": return ["la más alta", num(max(v), 1)]
+    raise ValueError(que)
+
+
+def grupos(x):
+    """Los montones los hace pandas; aquí solo se apuntan, con la cuenta de cada uno escrita."""
+    o, ns = x["op"], tabla(); a = ns["alumnos"]
+    por = o["por"] if len(o["por"]) > 1 else o["por"][0]
+    G = [(k, g) for k, g in a.groupby(por, dropna=o.get("dropna", True))]
+    r = ejecuta(x["codigo"], ns); assert "error" not in r and "avisos" not in r, r
+    sal = r["valor"]; gs = []
+    for k, g in G:
+        k = k if isinstance(k, tuple) else (k,)
+        d = {"clave": ["NaN" if pd.isna(y) else str(y) for y in k], "filas": [int(i) for i in g.index]}
+        d["cuentas"] = [cuenta(q, g, o.get("columna")) for q in o["cuentas"]]
+        if o["tipo"] == "elige":
+            d["va"] = str(d["filas"][0]) not in [f[0] for f in sal["filas"]]
+            d["cuentas"][0] = [d["cuentas"][0][0] + ": " + d["cuentas"][0][1], "se va" if d["va"] else "se queda"]
+        gs.append(d)
+    # la cuenta escrita tiene que ser la de pandas
+    if o["tipo"] == "cuenta":
+        for d, f in zip(gs, sal["filas"], strict=True):
+            assert f[:len(d["clave"])] == d["clave"] and [float(y) for y in f[len(d["clave"]):]] == [float(c[1]) for c in d["cuentas"]], (d, f)
+    dentro = {i for d in gs for i in d["filas"]}
+    m = mira(tabla()["alumnos"]); m = {       # la de antes de ejecutar: el código puede añadirle columnas
+         "columnas": m["columnas"], "num": m["num"], "filas": [f[1:] for f in m["filas"]]}
+    v = {"pandas": pd.__version__, "tabla": m, "grupos": gs, "fuera": [i for i in a.index if i not in dentro], "salida": sal}
+    if o["tipo"] != "cuenta": v["quedan"] = [int(f[0]) for f in sal["filas"]]
+    return v
+
+
+def main(escribe):
+    cambia = 0
+    for f in sorted((RAIZ / "capitulos").glob("*.md")):
+        t = f.read_text()
+        def pon(m):
+            c = json.loads(m[3])
+            if m[2] == "grupos":
+                for x in c["variantes"]: x["visto"] = grupos(x)
+            elif m[2] == "taller":
+                c["datos"] = DATOS
+                for x in c["ejemplos"]:
+                    x["visto"] = {"pandas": pd.__version__, **ejecuta(x["codigo"], tabla())}
+            else: return m[0]
+            return m[1] + json.dumps(c, ensure_ascii=False) + "\n```"
+        n = re.sub(r"(```\{anywidget\} \.\./widgets/(\w+)\.mjs\n)(\{.*?\})\n```", pon, t, flags=re.S)
+        if n != t:
+            cambia += 1
+            if escribe: f.write_text(n)
+            print(("grabado: " if escribe else "HA CAMBIADO: ") + f.name)
+    return cambia
+
+
+if __name__ == "__main__":
+    mal = main("--mira" not in sys.argv)
+    sys.exit(1 if mal and "--mira" in sys.argv else 0)

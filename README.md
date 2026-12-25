@@ -1,0 +1,20 @@
+# Mirar y ver · Librerías de Python · cómo piensa una tabla
+
+Libro de librerías de Python (pandas, NumPy, Matplotlib…) de la colección «Mirar y ver» (AC Institut): Jupyter Book 2 (motor MyST), dos rutas (base y «A fondo»). Siete partes y 26 capítulos previstos; está escrito el 12, «Agrupar».
+
+```
+capitulos/                 un fichero por capítulo
+widgets/grupos.mjs         partir, calcular y juntar, fila a fila
+widgets/taller.mjs         escribir pandas y ejecutarlo en el navegador (lleva dentro el Python que dibuja los resultados)
+widgets/{rutas,hilo}.mjs   las dos rutas y «el mismo hilo en otros libros», comunes a la colección
+programas/                 programas completos, con su tabla, para copiar en el ordenador o en Colab
+datos/alumnos.csv          la academia, la misma tabla que en el libro de SQL
+herramientas/graba.py      ejecuta con pandas el código de cada visualizador y guarda el resultado en el capítulo
+herramientas/motor.py      baja Pyodide y pandas junto al libro, con su huella comprobada (lo usa la publicación)
+herramientas/vista.py      vista previa en una sola página, sin MyST
+comprobaciones/12.py       lo que afirman el texto y el solucionario, ejecutado con pandas
+```
+
+Ningún resultado se escribe a mano. Al cambiar el código de un visualizador: `python3 herramientas/graba.py`. Al subir de versión de pandas: lo mismo, y después `comprobaciones/`. La versión del navegador va en `widgets/taller.mjs` y en `herramientas/motor.py`.
+
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es). © Antonio Chanes Espigares · AC Institut.
