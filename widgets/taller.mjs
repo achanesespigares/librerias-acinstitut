@@ -100,7 +100,7 @@ function dibuja(r) {
     if (!v.total) h += "<p>La tabla ha salido vacía.</p>";
   }
   if (r.error) h += '<div class="ta-err"><p><b>' + esc(r.error.tipo) + "</b>" + (r.error.linea ? ", en la línea " + r.error.linea : "") + "</p><p><code>" + esc(r.error.texto) + "</code></p>" + (PISTAS[r.error.tipo] ? "<p>" + esc(PISTAS[r.error.tipo]) + "</p>" : "") + "</div>";
-  if (r.avisos) h += '<div class="ta-err"><p><b>Aviso.</b> El programa sigue, pero pandas te dice esto:</p>' + r.avisos.map(a => "<p><code>" + esc(a) + "</code></p>").join("") + "</div>";
+  if (r.avisos) h += '<div class="ta-err"><p><b>Aviso.</b> El programa sigue, pero Python te dice esto:</p>' + r.avisos.map(a => "<p><code>" + esc(a) + "</code></p>").join("") + "</div>";
   return h || "<p>No hay nada que enseñar. Para ver un resultado, escribe su nombre en la última línea.</p>";
 }
 // Un solo Python por página, que se carga la primera vez que alguien pulsa Ejecutar.
@@ -112,7 +112,7 @@ function python() {
     const w = yo.w = new Worker(URL.createObjectURL(new Blob([`import { loadPyodide } from "${base}pyodide.mjs";
 let py, ns;
 self.onmessage = async ({ data: m }) => { try {
-  if (m.mira) { py = await loadPyodide({ indexURL: "${base}" }); self.postMessage({ paso: 1 }); await py.loadPackage("pandas", { messageCallback() {} }); py.runPython(m.mira); self.postMessage({ listo: py.runPython("pd.__version__") }); }
+  if (m.mira) { py = await loadPyodide({ indexURL: "${base}" }); self.postMessage({ paso: 1 }); await py.loadPackage("pandas", { messageCallback() {} }); py.runPython(m.mira); self.postMessage({ listo: JSON.parse(py.runPython("import json, numpy; json.dumps({'pandas': pd.__version__, 'numpy': numpy.__version__})")) }); }
   else { py.globals.set("_c", m.codigo); py.globals.set("_d", m.datos); self.postMessage({ hecho: py.runPython("_ns = {'__name__': '__main__'}; exec(_d, _ns); json.dumps(ejecuta(_c, _ns))") }); }
 } catch (e) { self.postMessage({ fallo: String(e) }); } };`], { type: "text/javascript" })), { type: "module" });
     w.onmessage = ({ data: m }) => { if (m.paso) yo.avisa && yo.avisa("Python ya está. Ahora, pandas…"); else if (m.listo) { yo.version = m.listo; si(); } else no(new Error(m.fallo)); };
@@ -137,7 +137,8 @@ function render({ model, el }) {
   q(".ta-tit").textContent = model.get("titulo") || ""; q(".ta-etq").textContent = model.get("etiqueta") || ""; q(".ta-idea").innerHTML = md(model.get("idea") || "");
   let i = 0;
   const alto = () => { c.rows = Math.min(16, Math.max(4, c.value.split("\n").length + 1)); };
-  const pon = () => { c.value = E[i].codigo; alto(); est.textContent = ""; res.innerHTML = E[i].visto ? '<p class="ta-de">Resultado guardado, con pandas ' + esc(E[i].visto.pandas) + "</p>" + dibuja(E[i].visto) : ""; };
+  const LIB = model.get("libreria") || "pandas";
+  const pon = () => { c.value = E[i].codigo; alto(); est.textContent = ""; res.innerHTML = E[i].visto ? '<p class="ta-de">Resultado guardado, con ' + LIB + " " + esc(E[i].visto[LIB === "NumPy" ? "numpy" : "pandas"]) + "</p>" + dibuja(E[i].visto) : ""; };
   if (q("select")) q("select").onchange = e => { i = +e.target.value; pon(); };
   d.onclick = pon; c.oninput = alto;
   c.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); b.click(); } };
@@ -147,10 +148,10 @@ function render({ model, el }) {
       const espera = python(); PY.avisa = t => { est.textContent = t; };
       await espera; est.textContent = "Ejecutando…";
       const r = await corre(c.value, datos); est.textContent = "Hecho.";
-      res.innerHTML = '<p class="ta-de">Ejecutado ahora en tu navegador, con pandas ' + esc(PY.version) + "</p>" + dibuja(r);
+      res.innerHTML = '<p class="ta-de">Ejecutado ahora en tu navegador, con ' + LIB + " " + esc(PY.version[LIB === "NumPy" ? "numpy" : "pandas"]) + "</p>" + dibuja(r);
     } catch (e) {
       est.textContent = "";
-      res.innerHTML = '<div class="ta-err"><p>' + (e.message === "tiempo" ? "<b>Lo he parado.</b> Llevaba 15 segundos. ¿Hay un bucle que no termina?" : "<b>Aquí no se ha podido cargar Python.</b> Hace falta conexión la primera vez, y algunas páginas no dejan descargarlo. Puedes copiar el código y probarlo en tu ordenador.") + "</p></div>" + (E[i].visto && c.value === E[i].codigo ? '<p class="ta-de">Resultado guardado, con pandas ' + esc(E[i].visto.pandas) + "</p>" + dibuja(E[i].visto) : "");
+      res.innerHTML = '<div class="ta-err"><p>' + (e.message === "tiempo" ? "<b>Lo he parado.</b> Llevaba 15 segundos. ¿Hay un bucle que no termina?" : "<b>Aquí no se ha podido cargar Python.</b> Hace falta conexión la primera vez, y algunas páginas no dejan descargarlo. Puedes copiar el código y probarlo en tu ordenador.") + "</p></div>" + (E[i].visto && c.value === E[i].codigo ? '<p class="ta-de">Resultado guardado, con ' + LIB + " " + esc(E[i].visto[LIB === "NumPy" ? "numpy" : "pandas"]) + "</p>" + dibuja(E[i].visto) : "");
     }
     b.disabled = false;
   };

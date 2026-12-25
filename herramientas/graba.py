@@ -5,15 +5,23 @@
     python3 herramientas/graba.py --mira                                # solo dice si algo ha cambiado
 """
 import json, pathlib, re, sys
+import numpy as np
 import pandas as pd
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from escenas import escenas
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 T = (RAIZ / "widgets/taller.mjs").read_text()
 exec(re.search(r"# <mira>\n(.*?)# </mira>", T, re.S)[1])            # mira() y ejecuta(), las mismas del navegador
-DATOS = (RAIZ / "programas/12-agrupar.py").read_text().split("\nprint")[0].strip()
+programa = lambda n: (RAIZ / f"programas/{n}.py").read_text().split("\nprint")[0].strip()   # lo que prepara los datos
+DATOS = programa("12-agrupar")
+
+
+def prepara(t):
+    ns = {}; exec(t, ns); return ns
 
 
 def tabla():
-    ns = {}; exec(DATOS, ns); return ns
+    return prepara(DATOS)
 
 
 def num(x, d=None):
@@ -67,9 +75,11 @@ def main(escribe):
             if m[2] == "grupos":
                 for x in c["variantes"]: x["visto"] = grupos(x)
             elif m[2] == "taller":
-                c["datos"] = DATOS
+                c["datos"] = programa(c["programa"]) if "programa" in c else DATOS
                 for x in c["ejemplos"]:
-                    x["visto"] = {"pandas": pd.__version__, **ejecuta(x["codigo"], tabla())}
+                    x["visto"] = {**({"numpy": np.__version__} if c.get("libreria") == "NumPy" else {"pandas": pd.__version__}), **ejecuta(x["codigo"], prepara(c["datos"]))}
+            elif m[2] == "rejilla":
+                for x in c["variantes"]: x["escenas"] = escenas(x, prepara(programa(c["programa"])))
             else: return m[0]
             return m[1] + json.dumps(c, ensure_ascii=False) + "\n```"
         n = re.sub(r"(```\{anywidget\} \.\./widgets/(\w+)\.mjs\n)(\{.*?\})\n```", pon, t, flags=re.S)

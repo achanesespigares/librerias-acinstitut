@@ -25,10 +25,10 @@ Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de
 
 **Parte II · NumPy**
 
-3. Una operación para todos
-4. Filas, columnas y ejes
-5. Preguntar a todos a la vez
-6. Formas que encajan (A fondo)
+3. [Una operación para todos](capitulos/03-una-operacion.md)
+4. [Filas, columnas y ejes](capitulos/04-ejes.md)
+5. [Preguntar a todos a la vez](capitulos/05-mascaras.md)
+6. [Formas que encajan](capitulos/06-formas.md) (A fondo)
 
 **Parte III · pandas**
 

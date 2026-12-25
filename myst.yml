@@ -30,6 +30,12 @@ project:
       children:
         - file: capitulos/01-instalar.md
         - file: capitulos/02-elegir.md
+    - title: Parte II · NumPy
+      children:
+        - file: capitulos/03-una-operacion.md
+        - file: capitulos/04-ejes.md
+        - file: capitulos/05-mascaras.md
+        - file: capitulos/06-formas.md
     - title: Parte III · pandas
       children:
         - file: capitulos/12-agrupar.md

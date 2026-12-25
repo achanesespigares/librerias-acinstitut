@@ -158,7 +158,7 @@ Después, prueba en un entorno aparte. Si los resultados son los mismos, cambia 
 
 Ya sabes instalar y elegir. La primera librería que entra es la que está debajo de casi todas las demás: **NumPy**.
 
-Suma un millón de números sin que escribas un bucle. ¿Dónde se ha metido? Es el capítulo 3.
+Suma un millón de números sin que escribas un bucle. ¿Dónde se ha metido? Es el [capítulo 3](03-una-operacion.md).
 
 ## Ejercicios
 
