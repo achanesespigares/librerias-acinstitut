@@ -15,6 +15,8 @@ def _columna(s):
         v = [None if pd.isna(x) else round(float(x), 6) for x in s]
         d = max([len(repr(x).split('.')[1]) if 'e' not in repr(x) else 6 for x in v if x is not None and math.isfinite(x)] or [1])
         return ['NaN' if x is None else format(x, '.%df' % d) for x in v]
+    if pd.api.types.is_datetime64_any_dtype(s.dtype) and (s.dropna() == s.dropna().dt.normalize()).all():
+        return ['NaT' if pd.isna(x) else x.strftime('%Y-%m-%d') for x in s]
     return ['NaN' if x is None or x is pd.NaT or (not isinstance(x, (list, tuple, dict)) and pd.isna(x)) else str(x) for x in s]
 
 def mira(v, tope=30):

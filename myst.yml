@@ -38,6 +38,11 @@ project:
         - file: capitulos/06-formas.md
     - title: Parte III · pandas
       children:
+        - file: capitulos/07-la-tabla.md
+        - file: capitulos/08-leer.md
+        - file: capitulos/09-filas-y-columnas.md
+        - file: capitulos/10-cambiar.md
+        - file: capitulos/11-lo-que-falta.md
         - file: capitulos/12-agrupar.md
 site:
   template: book-theme

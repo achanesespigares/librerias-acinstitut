@@ -174,7 +174,7 @@ Has restado un número a un array, y has comparado una tabla con un número. Las
 
 ¿Y si restas a cada examen **su propia media**? Son una tabla de `(4, 3)` y una tira de `(3,)`. A veces encaja, y a veces no. Es el [capítulo 6](06-formas.md), todo «A fondo».
 
-Si vas por la ruta base, el siguiente es el capítulo 7, con la primera tabla de pandas.
+Si vas por la ruta base, el siguiente es el [capítulo 7](07-la-tabla.md), con la primera tabla de pandas.
 
 ## Ejercicios
 

@@ -128,7 +128,7 @@ El resultado sí ocupa. Con `x[:, None] * y`, si los dos tienen 100 000 números
 
 Ya calculas con tablas enteras. Pero NumPy no sabe que la primera fila es de Lucía. Los nombres van en una lista aparte, y si ordenas la tabla, se descolocan.
 
-Hace falta una tabla que **lleve los nombres puestos**. Es pandas, en el capítulo 7.
+Hace falta una tabla que **lleve los nombres puestos**. Es pandas, en el [capítulo 7](07-la-tabla.md).
 
 ## Ejercicios
 

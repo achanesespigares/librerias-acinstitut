@@ -32,11 +32,11 @@ Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de
 
 **Parte III · pandas**
 
-7. La tabla
-8. Leer un archivo
-9. Elegir filas y columnas
-10. Cambiar una tabla
-11. Lo que falta
+7. [La tabla](capitulos/07-la-tabla.md)
+8. [Leer un archivo](capitulos/08-leer.md)
+9. [Elegir filas y columnas](capitulos/09-filas-y-columnas.md)
+10. [Cambiar una tabla](capitulos/10-cambiar.md)
+11. [Lo que falta](capitulos/11-lo-que-falta.md)
 12. [Agrupar](capitulos/12-agrupar.md)
 13. Juntar dos tablas
 14. Ancha o larga

@@ -4,11 +4,12 @@
     pip install pandas==3.1.2 && python3 herramientas/graba.py          # escribe
     python3 herramientas/graba.py --mira                                # solo dice si algo ha cambiado
 """
-import json, pathlib, re, sys
+import json, os, pathlib, re, sys, tempfile
 import numpy as np
 import pandas as pd
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from escenas import escenas
+import tablas
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 T = (RAIZ / "widgets/taller.mjs").read_text()
 exec(re.search(r"# <mira>\n(.*?)# </mira>", T, re.S)[1])            # mira() y ejecuta(), las mismas del navegador
@@ -67,6 +68,7 @@ def grupos(x):
 
 
 def main(escribe):
+    os.chdir(tempfile.mkdtemp())            # algún programa escribe archivos: aquí no estorban
     cambia = 0
     for f in sorted((RAIZ / "capitulos").glob("*.md")):
         t = f.read_text()
@@ -80,6 +82,10 @@ def main(escribe):
                     x["visto"] = {**({"numpy": np.__version__} if c.get("libreria") == "NumPy" else {"pandas": pd.__version__}), **ejecuta(x["codigo"], prepara(c["datos"]))}
             elif m[2] == "rejilla":
                 for x in c["variantes"]: x["escenas"] = escenas(x, prepara(programa(c["programa"])))
+            elif m[2] == "tabla":
+                for x in c["variantes"]: x["escenas"] = tablas.escenas(x, lambda: prepara(programa(c.get("programa", "12-agrupar"))), mira)
+            elif m[2] == "lector":
+                c["texto"] = (RAIZ / "datos" / c["archivo"]).read_text().strip(); c["visto"] = tablas.lector(c, c["texto"], mira)
             else: return m[0]
             return m[1] + json.dumps(c, ensure_ascii=False) + "\n```"
         n = re.sub(r"(```\{anywidget\} \.\./widgets/(\w+)\.mjs\n)(\{.*?\})\n```", pon, t, flags=re.S)
