@@ -152,7 +152,9 @@ const PISTAS = {
   NotImplementedError: "La librería no conoce ninguna receta para esto.",
   ModuleNotFoundError: "Aquí solo están Python, pandas, NumPy y la librería del capítulo.",
 };
-const pista = e => e.tipo === "TypeError" && /missing .* argument/.test(e.texto) ? "Falta un dato entre los paréntesis. El mensaje dice cómo se llama." : PISTAS[e.tipo];
+const pista = e => e.tipo === "TypeError" && /missing .* argument/.test(e.texto) ? "Falta un dato entre los paréntesis. El mensaje dice cómo se llama."
+  : /does not support `Series` assignment/.test(e.texto) ? "En Polars no se cambia una columna con corchetes. Se añade con with_columns, y sale una tabla nueva."
+  : /in sheet title/.test(e.texto) ? "El nombre de una hoja no puede llevar / \\ ? * : ni corchetes." : PISTAS[e.tipo];
 const ESTILOS = `
 .ta{ --acento:#7A1F36; --suave:#F6F0EE; --oscuro:#5A1628; --banda:#5F5F5F; --fila:#D4D4D4; --fondo:#F4F4F4; --sub:#333; --tinta:#111;
   --titulo:"Montserrat","Helvetica Neue",Arial,sans-serif; --texto:"Arimo","Liberation Sans",Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
