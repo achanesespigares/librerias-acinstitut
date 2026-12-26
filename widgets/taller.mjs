@@ -107,7 +107,7 @@ def ejecuta(codigo, ns):
     with warnings.catch_warnings(record=True) as av, contextlib.redirect_stdout(dicho):
         warnings.simplefilter('always')
         warnings.simplefilter('ignore', PendingDeprecationWarning)
-        warnings.filterwarnings('ignore', message='bitcount function|JsProxy')     # del motor del navegador, no de quien escribe
+        warnings.filterwarnings('ignore', message='bitcount function|JsProxy|The [xy] parameter as float')     # del motor del navegador, no de quien escribe
         try:
             arbol = ast.parse(codigo)
             ultima = arbol.body.pop() if arbol.body and isinstance(arbol.body[-1], ast.Expr) else None
@@ -224,6 +224,7 @@ const CON = {
   scipy: [["matplotlib", "scipy"], "prepara_dibujo(); import scipy.optimize, scipy.integrate, scipy.stats"],
   requests: [["requests"], "import requests; requests.Session()"],
   openpyxl: [["et_xmlfile", "openpyxl"], "import openpyxl.styles, openpyxl.formatting.rule; pd.DataFrame({'a': [1]}).to_excel(io.BytesIO())"],
+  informe: [["matplotlib", "et_xmlfile", "openpyxl"], "prepara_dibujo(); import openpyxl.styles, openpyxl.drawing.image; pd.DataFrame({'a': [1]}).to_excel(io.BytesIO())"],
   polars: [["polars", "duckdb"], "import polars, duckdb; duckdb.sql('select 1').fetchall()"],
   "scikit-learn": [["matplotlib", "scikit-learn"], "prepara_dibujo(); import sklearn.datasets, sklearn.neighbors, sklearn.tree, sklearn.model_selection, sklearn.pipeline, sklearn.preprocessing, sklearn.metrics, sklearn.dummy"],
 };
@@ -248,7 +249,7 @@ function render({ model, el }) {
   q(".ta-tit").textContent = model.get("titulo") || ""; q(".ta-etq").textContent = model.get("etiqueta") || ""; q(".ta-idea").innerHTML = md(model.get("idea") || "");
   let i = 0;
   const alto = () => { c.rows = Math.min(16, Math.max(4, c.value.split("\n").length + 1)); };
-  const LIB = model.get("libreria") || "pandas";
+  const LIB = model.get("libreria") || "pandas", CARGA = model.get("carga") || LIB.toLowerCase();
   const pon = () => { c.value = E[i].codigo; alto(); est.textContent = ""; res.innerHTML = E[i].visto ? '<p class="ta-de">Resultado guardado, con ' + LIB + " " + esc(E[i].visto[LIB.toLowerCase()]) + "</p>" + dibuja(E[i].visto) : ""; };
   if (q("select")) q("select").onchange = e => { i = +e.target.value; pon(); };
   d.onclick = pon; c.oninput = alto;
@@ -256,7 +257,7 @@ function render({ model, el }) {
   b.onclick = async () => {
     b.disabled = true; est.textContent = PY && PY.version ? "Ejecutando…" : "Descargando Python. La primera vez tarda un poco…";
     try {
-      const espera = python(LIB.toLowerCase()); PY.avisa = t => { est.textContent = t; };
+      const espera = python(CARGA); PY.avisa = t => { est.textContent = t; };
       await espera; est.textContent = "Ejecutando…";
       const r = await corre(c.value, datos); est.textContent = "Hecho.";
       res.innerHTML = '<p class="ta-de">Ejecutado ahora en tu navegador, con ' + LIB + " " + esc(PY.version[LIB.toLowerCase()]) + "</p>" + dibuja(r);

@@ -216,7 +216,7 @@ Con lo que encuentres por internet, **mira la fecha**: mucho código de Polars d
 
 Ya tienes todas las piezas: pedir los datos, limpiarlos, juntarlos, dibujarlos y devolverlos en un archivo que cualquiera abre.
 
-Pero las has usado **de una en una**. En un trabajo de verdad van seguidas, y dentro de tres meses hay que repetirlo. ¿Puede hacerse solo la próxima vez? Es el capítulo 25.
+Pero las has usado **de una en una**. En un trabajo de verdad van seguidas, y dentro de tres meses hay que repetirlo. ¿Puede hacerse solo la próxima vez? Es el [capítulo 25](25-informe.md).
 
 ## Ejercicios
 

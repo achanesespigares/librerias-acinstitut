@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from escenas import escenas
-import ciencias, dibujos, fuera, tablas
+import ciencias, dibujos, fuera, proyectos, tablas
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 T = (RAIZ / "widgets/taller.mjs").read_text()
 exec(re.search(r"# <mira>\n(.*?)# </mira>", T, re.S)[1])            # mira() y ejecuta(), las mismas del navegador
-programa = lambda n: (RAIZ / f"programas/{n}.py").read_text().split("\nprint")[0].strip()   # lo que prepara los datos
+programa = lambda n: "\n\n\n".join((RAIZ / f"programas/{x}.py").read_text().split("\nif __name__")[0].split("\nprint")[0].strip() for x in n.split("+"))   # lo que prepara los datos; con «+», varios seguidos
 DATOS = programa("12-agrupar")
 
 VERSIONES = {n: {n.lower(): importlib.import_module(n.lower()).__version__} for n in ("pandas", "NumPy", "Matplotlib", "seaborn", "SymPy", "SciPy", "requests", "openpyxl", "Polars")}
@@ -80,7 +80,7 @@ def main(escribe):
             if m[2] == "grupos":
                 for x in c["variantes"]: x["visto"] = grupos(x)
             elif m[2] == "taller":
-                if c.get("libreria") in ("Matplotlib", "seaborn", "SciPy", "scikit-learn"): prepara_dibujo()
+                if c.get("libreria") in ("Matplotlib", "seaborn", "SciPy", "scikit-learn") or c.get("carga") == "informe": prepara_dibujo()
                 c["datos"] = programa(c["programa"]) if "programa" in c else DATOS
                 for x in c["ejemplos"]:
                     x["visto"] = {**(VERSIONES[c.get("libreria", "pandas")]), **ejecuta(x["codigo"], prepara(c["datos"]))}
@@ -96,6 +96,7 @@ def main(escribe):
             elif m[2] == "figura": prepara_dibujo(); dibujos.figura(c, lambda: prepara(programa(c["programa"])), figuras)
             elif m[2] in ("arbol", "despeja", "biseccion", "ajuste", "frontera"): getattr(ciencias, m[2])(c, lambda: prepara(programa(c["programa"])), formula)
             elif m[2] in ("viaje", "aplana", "hoja", "tres", "plan"): getattr(fuera, m[2])(c, lambda: prepara(programa(c["programa"])), mira)
+            elif m[2] in ("cadena", "residuos"): prepara_dibujo(); getattr(proyectos, m[2])(c, lambda: prepara(programa(c["programa"])), mira, figuras)
             elif m[2] == "tramos": dibujos.tramos(c, prepara(programa(c["programa"])))
             else: return m[0]
             return m[1] + json.dumps(c, ensure_ascii=False) + "\n```"

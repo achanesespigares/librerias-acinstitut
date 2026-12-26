@@ -12,9 +12,7 @@ Empieza donde acaba el primero. Hace falta saber usar listas, bucles, funciones 
 Si aún no lo sabes, empieza por el **[Volumen 1 · El lenguaje](https://python.antonychanes.com)**: Python desde cero, hasta el PCEP y el PCAP.
 :::
 
-:::{note} Se está escribiendo
-Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de empezar, mira [cómo leer este libro](capitulos/00-como-leer.md).
-:::
+Antes de empezar, mira [cómo leer este libro](capitulos/00-como-leer.md).
 
 ## Los 26 capítulos
 
@@ -62,5 +60,5 @@ Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de
 
 **Parte VII · Proyectos**
 
-25. El informe del trimestre
-26. Medidas de laboratorio
+25. [El informe del trimestre](capitulos/25-informe.md)
+26. [Medidas de laboratorio](capitulos/26-laboratorio.md)

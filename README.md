@@ -2,7 +2,7 @@
 
 Segundo volumen del libro de Python: pandas, NumPy, Matplotlib y otras librerías. El [volumen 1, el lenguaje](https://python.antonychanes.com), va de cero al PCEP y al PCAP.
 
-Se lee en <https://librerias.antonychanes.com>. Es de la colección «Mirar y ver» (AC Institut): Jupyter Book 2 (motor MyST), dos rutas (base y «A fondo»). Siete partes y 26 capítulos previstos; están escritos del 1 al 24.
+Se lee en <https://librerias.antonychanes.com>. Es de la colección «Mirar y ver» (AC Institut): Jupyter Book 2 (motor MyST), dos rutas (base y «A fondo»). Siete partes y 26 capítulos.
 
 ```
 capitulos/                 un fichero por capítulo
@@ -16,7 +16,10 @@ widgets/aplana.mjs         de qué línea del JSON sale cada celda
 widgets/hoja.mjs           una hoja de Excel, paso a paso (leída del archivo)
 widgets/tres.mjs           la misma pregunta con pandas, Polars y DuckDB
 widgets/plan.mjs           qué trozos de un Parquet hay que leer
-datos/web/                 lo que se sirve en /datos/ para el capítulo 22
+widgets/cadena.mjs         el informe del trimestre, paso a paso, con revisión y sin ella
+widgets/pendulo.mjs        un péndulo y tu cronómetro
+widgets/residuos.mjs       la misma recta ajustada de cuatro maneras, y lo que falla cada punto
+datos/web/                 lo que se sirve en /datos/: el JSON del capítulo 22 y los dos proyectos en .zip
 widgets/arbol.mjs          una expresión de SymPy, como árbol
 widgets/despeja.mjs        la misma fórmula, despejada para la letra que toques
 widgets/biseccion.mjs      partir por la mitad hasta encerrar la solución
@@ -39,8 +42,12 @@ herramientas/graba.py      ejecuta con pandas el código de cada visualizador y 
 herramientas/tablas.py     dibuja con pandas las escenas de tabla.mjs y lee las 17 combinaciones de lector.mjs
 herramientas/escenas.py    dibuja con NumPy las escenas de rejilla.mjs
 herramientas/motor.py      baja Pyodide y pandas junto al libro, con su huella comprobada (lo usa la publicación)
+herramientas/proyectos.py  lo que sale de cada paso de los proyectos, y sus dos .zip (se rehacen al ejecutarlo)
+herramientas/proyectos.py  lo que sale de cada paso de los proyectos, y sus dos .zip (se rehacen al ejecutarlo)
+herramientas/proyectos.py  lo que sale de cada paso de los proyectos, y sus dos .zip (se rehacen al ejecutarlo)
+herramientas/proyectos.py  lo que sale de cada paso de los proyectos, y sus dos .zip (se rehacen al ejecutarlo)
 herramientas/vista.py      vista previa en una sola página, sin MyST
-comprobaciones/{01,03,07,12,13,16,19,22}.py lo que afirman el texto y el solucionario, ejecutado con pandas
+comprobaciones/{01,03,07,12,13,16,19,22,25}.py lo que afirman el texto y el solucionario, ejecutado con pandas
 ```
 
 Ningún resultado se escribe a mano. Al cambiar el código de un visualizador: `python3 herramientas/graba.py`. Al subir de versión de pandas: lo mismo, y después `comprobaciones/`. La versión del navegador va en `widgets/taller.mjs` y en `herramientas/motor.py`.
