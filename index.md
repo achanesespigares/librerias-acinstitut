@@ -50,9 +50,9 @@ Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de
 
 **Parte V · Matemáticas y ciencias**
 
-19. Con letras: SymPy
-20. Con números: SciPy
-21. Aprender de datos: scikit-learn (A fondo)
+19. [Con letras: SymPy](capitulos/19-sympy.md)
+20. [Con números: SciPy](capitulos/20-scipy.md)
+21. [Aprender de datos: scikit-learn](capitulos/21-scikit-learn.md) (A fondo)
 
 **Parte VI · Con el mundo de fuera**
 

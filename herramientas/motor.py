@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Baja el motor del taller (Pyodide con pandas y Matplotlib, y seaborn desde PyPI) a la carpeta que se le diga y comprueba la huella de cada paquete.
+"""Baja el motor del taller (Pyodide con pandas, Matplotlib, SymPy, SciPy y scikit-learn, y seaborn desde PyPI) a la carpeta que se le diga y comprueba la huella de cada paquete.
 
     python3 herramientas/motor.py _build/html/pyodide
 """
 import hashlib, json, pathlib, re, sys, urllib.request
-VERSION, PIDE = "314.0.7", ["pandas", "matplotlib"]          # la versión es la misma que en widgets/taller.mjs
+VERSION, PIDE = "314.0.7", ["pandas", "matplotlib", "sympy", "scipy", "scikit-learn"]          # la versión es la misma que en widgets/taller.mjs
 BASE = f"https://cdn.jsdelivr.net/pyodide/v{VERSION}/full/"
 sal = pathlib.Path(sys.argv[1]); sal.mkdir(parents=True, exist_ok=True)
 def baja(n):

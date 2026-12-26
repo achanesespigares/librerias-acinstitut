@@ -16,7 +16,7 @@ const ESTILOS = `
 @container (max-width:560px){ .fi-cod{ font-size:13px; } .fi-im img.gr{ max-width:none; width:560px; } .fi-im:has(.gr){ justify-items:start; } }
 `;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const md = t => String(t).split("`").map((s, i) => i % 2 ? "<code>" + esc(s) + "</code>" : esc(s)).join("").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const md = t => String(t).split("`").map((s, i) => i % 2 ? "<code>" + esc(s).replace(/\*/g, "&#42;") + "</code>" : esc(s)).join("").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 function render({ model, el }) {
   const V = model.get("variantes"), uno = V.every(x => x.pasos.length === 1); let v = 0, k = 0, ancho = 0;
   el.innerHTML = "<style>" + ESTILOS + '</style><div class="fi"><div class="fi-cab"><span class="fi-tit">' + esc(model.get("titulo") || "") + '</span><span class="fi-etq">' + esc(model.get("etiqueta") || "") + '</span></div><p class="fi-idea">' + md(model.get("idea") || "") + "</p>" +

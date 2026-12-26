@@ -36,6 +36,27 @@ def mira(v, tope=30):
     num = [pd.api.types.is_numeric_dtype(d) for d in t.dtypes]
     return {'indice': nombres, 'columnas': [str(c) for c in t.columns], 'num': num, 'filas': filas[:tope], 'total': len(filas)}
 
+def _es_letras(v):
+    if isinstance(v, dict):
+        return any(_es_letras(x) for x in [*v, *v.values()])
+    if isinstance(v, (list, tuple, set)):
+        return any(_es_letras(x) for x in v)
+    return type(v).__module__.split('.')[0] == 'sympy'
+
+def formula(v):
+    """Lo que devuelve SymPy, en MathML: el navegador lo escribe como en un libro."""
+    from sympy import mathml, sympify
+    def una(x):
+        if isinstance(x, dict):
+            return '<mo>,</mo><mspace width="0.6em"/>'.join(una(a) + '<mo>:</mo>' + una(b) for a, b in x.items())
+        if isinstance(x, (list, tuple, set)):
+            return '<mo>[</mo>' + '<mo>,</mo><mspace width="0.6em"/>'.join(una(a) for a in x) + '<mo>]</mo>'
+        t = mathml(sympify(x), printer='presentation')
+        for a, b in (('&InvisibleTimes;', '&#8290;'), ('&ExponentialE;', 'e'), ('&dd;', 'd'), ('&ImaginaryI;', 'i'), ('<mo>-</mo>', '<mo>−</mo>'), ('<mo>(</mo>', '<mo lspace="0" rspace="0">(</mo>'), ('<mo>)</mo>', '<mo lspace="0" rspace="0">)</mo>'), *((f'<mi>{f}</mi>', f'<mspace width="0.17em"/><mi>{f}</mi>') for f in ('sin', 'cos', 'tan', 'log', 'erf'))):
+            t = t.replace(a, b)
+        return t
+    return '<math displaystyle="true"><mrow>' + una(v) + '</mrow></math>'
+
 def prepara_dibujo():
     """Matplotlib dibuja en SVG, con figuras algo más pequeñas para que se lean en un móvil. show() no abre ventanas."""
     import matplotlib
@@ -78,6 +99,7 @@ def ejecuta(codigo, ns):
     with warnings.catch_warnings(record=True) as av, contextlib.redirect_stdout(dicho):
         warnings.simplefilter('always')
         warnings.simplefilter('ignore', PendingDeprecationWarning)
+        warnings.filterwarnings('ignore', message='bitcount function|JsProxy')     # del motor del navegador, no de quien escribe
         try:
             arbol = ast.parse(codigo)
             ultima = arbol.body.pop() if arbol.body and isinstance(arbol.body[-1], ast.Expr) else None
@@ -86,6 +108,8 @@ def ejecuta(codigo, ns):
                 v = eval(compile(ast.Expression(ultima.value), '<taller>', 'eval'), ns)
                 if v is not None and not _es_dibujo(v):
                     r['valor'] = mira(v)
+                    if _es_letras(v):
+                        r['formula'] = formula(v)
         except BaseException as e:
             n = e.lineno if isinstance(e, SyntaxError) else None
             t = e.__traceback__
@@ -109,7 +133,8 @@ const PISTAS = {
   AttributeError: "Esa operación no existe para lo que tienes entre manos. Revisa cómo se escribe.",
   TypeError: "Le pides una cuenta a algo que no la admite, como la media de una columna de texto.",
   SyntaxError: "Python no entiende esa línea. Suele faltar un paréntesis, una comilla o una coma.",
-  ModuleNotFoundError: "Aquí solo están Python, pandas y NumPy. En los capítulos de gráficos, también Matplotlib, y en el de seaborn, seaborn.",
+  NotImplementedError: "La librería no conoce ninguna receta para esto.",
+  ModuleNotFoundError: "Aquí solo están Python, pandas, NumPy y la librería del capítulo.",
 };
 const pista = e => e.tipo === "TypeError" && /missing .* argument/.test(e.texto) ? "Falta un dato entre los paréntesis. El mensaje dice cómo se llama." : PISTAS[e.tipo];
 const ESTILOS = `
@@ -128,7 +153,7 @@ const ESTILOS = `
 .ta-res{ display:grid; gap:12px; border-top:1px solid var(--fila); padding-top:14px; min-height:150px; align-content:start; } .ta-de{ font:600 13px var(--titulo); color:var(--banda); }
 .ta-sc{ overflow-x:auto; } .ta table{ border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums; margin:0; width:auto; } .ta th,.ta td{ text-align:left; padding:6px 14px 6px 0; border:0; border-bottom:1px solid var(--fila); background:none; color:var(--tinta); white-space:nowrap; } .ta .n{ text-align:right; padding:6px 14px; } .ta th{ font-weight:700; } .ta tbody th{ color:var(--acento); } .ta .na{ color:var(--banda); font-style:italic; }
 .ta pre{ margin:0; font:400 14px/1.6 var(--mono); background:var(--fondo); color:var(--tinta); padding:12px 14px; border-radius:8px; overflow-x:auto; }
-.ta img{ display:block; max-width:100%; height:auto; margin:0; background:#fff; } @container (max-width:560px){ .ta img.gr{ max-width:none; width:560px; } }
+.ta-ma{ overflow-x:auto; overflow-y:hidden; padding:6px 2px; font-size:21px; } .ta img{ display:block; max-width:100%; height:auto; margin:0; background:#fff; } @container (max-width:560px){ .ta img.gr{ max-width:none; width:560px; } }
 .ta-err{ background:var(--suave); padding:12px 14px; border-radius:8px; display:grid; gap:6px; } .ta-err b{ color:var(--acento); }
 `;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -137,6 +162,7 @@ const cel = x => x === "NaN" ? '<span class="na">NaN</span>' : esc(x);
 function dibuja(r) {
   let h = "";
   if (r.dicho) h += "<pre>" + esc(r.dicho.replace(/\n$/, "")) + "</pre>";
+  if (r.formula) h += '<div class="ta-ma">' + r.formula + "</div>";
   if (r.valor && r.valor.texto !== undefined) h += "<pre>" + esc(r.valor.texto) + "</pre>";
   else if (r.valor) {
     const v = r.valor, k = v.indice.length;
@@ -160,8 +186,8 @@ function python(con) {
 let py, ns;
 self.onmessage = async ({ data: m }) => { try {
   if (m.mira) { py = await loadPyodide({ indexURL: "${base}" }); self.postMessage({ paso: 1 }); await py.loadPackage("pandas", { messageCallback() {} }); py.runPython(m.mira); self.postMessage({ listo: JSON.parse(py.runPython("import json, numpy; json.dumps({'pandas': pd.__version__, 'numpy': numpy.__version__})")) }); }
-  else if (m.con) { await py.loadPackage("matplotlib", { messageCallback() {} }); if (m.con === "seaborn") await py.loadPackage("${base === CDN ? SNS : base + SNS.split("/").pop()}", { messageCallback() {} });
-    py.runPython("prepara_dibujo()" + (m.con === "seaborn" ? "; import seaborn" : "")); self.postMessage({ listo: JSON.parse(py.runPython("json.dumps({k: sys.modules[k].__version__ for k in ('pandas', 'numpy', 'matplotlib', 'seaborn') if k in sys.modules})")) }); }
+  else if (m.paquetes) { for (const p of m.paquetes) await py.loadPackage(p === "seaborn" ? "${base === CDN ? SNS : base + SNS.split("/").pop()}" : p, { messageCallback() {} });
+    py.runPython(m.prepara); self.postMessage({ listo: JSON.parse(py.runPython("json.dumps({{'sklearn': 'scikit-learn'}.get(k, k): sys.modules[k].__version__ for k in ('pandas', 'numpy', 'matplotlib', 'seaborn', 'sympy', 'scipy', 'sklearn') if k in sys.modules})")) }); }
   else { py.globals.set("_c", m.codigo); py.globals.set("_d", m.datos); self.postMessage({ hecho: py.runPython("_ns = {'__name__': '__main__'}; exec(_d, _ns); json.dumps(ejecuta(_c, _ns))") }); }
 } catch (e) { self.postMessage({ fallo: String(e) }); } };`], { type: "text/javascript" })), { type: "module" });
     w.onmessage = ({ data: m }) => { if (m.paso) yo.avisa && yo.avisa("Python ya está. Ahora, pandas…"); else if (m.listo) { yo.version = m.listo; si(); } else no(new Error(m.fallo)); };
@@ -170,11 +196,18 @@ self.onmessage = async ({ data: m }) => { try {
   yo.listo.catch(() => { if (yo.w) yo.w.terminate(); if (PY === yo) PY = null; });
   return yo.listo.then(() => pide(con));
 }
-// Los gráficos pesan: solo se cargan en los talleres que dibujan.
+// Lo que pesa solo se carga en los talleres que lo usan. Se importa aquí para que esa espera no cuente en los 15 segundos.
+const CON = {
+  matplotlib: [["matplotlib"], "prepara_dibujo()"],
+  seaborn: [["matplotlib", "seaborn"], "prepara_dibujo(); import seaborn"],
+  sympy: [["sympy"], "import sympy; formula(sympy.sqrt(2))"],
+  scipy: [["matplotlib", "scipy"], "prepara_dibujo(); import scipy.optimize, scipy.integrate, scipy.stats"],
+  "scikit-learn": [["matplotlib", "scikit-learn"], "prepara_dibujo(); import sklearn.datasets, sklearn.neighbors, sklearn.tree, sklearn.model_selection, sklearn.pipeline, sklearn.preprocessing, sklearn.metrics, sklearn.dummy"],
+};
 function pide(con) {
-  const yo = PY; if (!con || yo.con === con || yo.con === "seaborn") return;
-  yo.avisa && yo.avisa("pandas ya está. Ahora, los gráficos: unos segundos más…");
-  return new Promise((si, no) => { yo.w.onmessage = ({ data: m }) => { if (m.listo) { yo.version = m.listo; yo.con = con; si(); } else no(new Error(m.fallo)); }; yo.w.postMessage({ con }); });
+  const yo = PY; yo.tiene = yo.tiene || new Set(); if (!CON[con] || yo.tiene.has(con)) return;
+  yo.avisa && yo.avisa("pandas ya está. Ahora, " + CON[con][0].map(p => ({ matplotlib: "Matplotlib", sympy: "SymPy", scipy: "SciPy" }[p] || p)).join(" y ") + ": unos segundos más…");
+  return new Promise((si, no) => { yo.w.onmessage = ({ data: m }) => { if (m.listo) { yo.version = m.listo; yo.tiene.add(con); si(); } else no(new Error(m.fallo)); }; yo.w.postMessage({ paquetes: CON[con][0], prepara: CON[con][1] }); });
 }
 const corre = (codigo, datos) => new Promise((si, no) => {
   const w = PY.w, r = setTimeout(() => { w.terminate(); PY = null; no(new Error("tiempo")); }, 15000);
@@ -200,7 +233,7 @@ function render({ model, el }) {
   b.onclick = async () => {
     b.disabled = true; est.textContent = PY && PY.version ? "Ejecutando…" : "Descargando Python. La primera vez tarda un poco…";
     try {
-      const espera = python({ matplotlib: "matplotlib", seaborn: "seaborn" }[LIB.toLowerCase()]); PY.avisa = t => { est.textContent = t; };
+      const espera = python(LIB.toLowerCase()); PY.avisa = t => { est.textContent = t; };
       await espera; est.textContent = "Ejecutando…";
       const r = await corre(c.value, datos); est.textContent = "Hecho.";
       res.innerHTML = '<p class="ta-de">Ejecutado ahora en tu navegador, con ' + LIB + " " + esc(PY.version[LIB.toLowerCase()]) + "</p>" + dibuja(r);
