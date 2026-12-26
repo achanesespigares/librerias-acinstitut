@@ -5,7 +5,21 @@ type: software
 authors:
   - family-names: "Chanes Espigares"
     given-names: "Antonio"
+version: 0.1.0
 license: CC-BY-NC-ND-4.0
 url: "https://librerias.antonychanes.com"
 repository-code: "https://github.com/achanesespigares/librerias-acinstitut"
 keywords: ["Python", "pandas", "NumPy", "Matplotlib", "análisis de datos", "educación", "Jupyter Book"]
+preferred-citation:
+  type: book
+  title: "Mirar y ver · Python · cómo piensa una tabla. Volumen 2: Las librerías"
+  authors:
+    - family-names: "Chanes Espigares"
+      given-names: "Antonio"
+  publisher:
+    name: "AC Institut"
+  volume: 2
+  volume-title: "Las librerías"
+  year: 2026
+  version: 0.1.0
+  url: "https://librerias.antonychanes.com"

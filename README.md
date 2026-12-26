@@ -43,13 +43,16 @@ herramientas/tablas.py     dibuja con pandas las escenas de tabla.mjs y lee las 
 herramientas/escenas.py    dibuja con NumPy las escenas de rejilla.mjs
 herramientas/motor.py      baja Pyodide y pandas junto al libro, con su huella comprobada (lo usa la publicación)
 herramientas/proyectos.py  lo que sale de cada paso de los proyectos, y sus dos .zip (se rehacen al ejecutarlo)
-herramientas/proyectos.py  lo que sale de cada paso de los proyectos, y sus dos .zip (se rehacen al ejecutarlo)
-herramientas/proyectos.py  lo que sale de cada paso de los proyectos, y sus dos .zip (se rehacen al ejecutarlo)
-herramientas/proyectos.py  lo que sale de cada paso de los proyectos, y sus dos .zip (se rehacen al ejecutarlo)
 herramientas/vista.py      vista previa en una sola página, sin MyST
 comprobaciones/{01,03,07,12,13,16,19,22,25}.py lo que afirman el texto y el solucionario, ejecutado con pandas
 ```
 
 Ningún resultado se escribe a mano. Al cambiar el código de un visualizador: `python3 herramientas/graba.py`. Al subir de versión de pandas: lo mismo, y después `comprobaciones/`. La versión del navegador va en `widgets/taller.mjs` y en `herramientas/motor.py`.
+
+## Cómo citarlo
+
+Chanes Espigares, A. (2026). *Mirar y ver · Python · cómo piensa una tabla. Volumen 2: Las librerías* (versión 0.1.0). AC Institut. <https://librerias.antonychanes.com>
+
+## Licencia
 
 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es). © Antonio Chanes Espigares · AC Institut.
