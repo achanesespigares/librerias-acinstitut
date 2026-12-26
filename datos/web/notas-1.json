@@ -1,0 +1,22 @@
+{
+  "pagina": 1,
+  "paginas": 3,
+  "siguiente": "https://librerias.antonychanes.com/datos/notas-2.json",
+  "datos": [
+    {
+      "nombre": "Lucía",
+      "materia": "mates",
+      "nota": 8
+    },
+    {
+      "nombre": "Lucía",
+      "materia": "física",
+      "nota": 9
+    },
+    {
+      "nombre": "Lucía",
+      "materia": "lengua",
+      "nota": 7
+    }
+  ]
+}

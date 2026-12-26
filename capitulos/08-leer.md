@@ -177,7 +177,7 @@ print(t['precio'][0])
 
 ## Conexiones
 
-- Excel se lee con `pd.read_excel('notas.xlsx')`. Ahí los números ya son números, porque el archivo guarda el tipo. Hay que instalar también `openpyxl`. Vuelve en el capítulo 23.
+- Excel se lee con `pd.read_excel('notas.xlsx')`. Ahí los números ya son números, porque el archivo guarda el tipo. Hay que instalar también `openpyxl`. Vuelve en el [capítulo 23](23-excel.md).
 - Lo que adivina pandas es una hipótesis. `dtypes` es la manera de comprobarla.
 
 ```{anywidget} ../widgets/hilo.mjs

@@ -1,0 +1,22 @@
+{
+  "pagina": 2,
+  "paginas": 3,
+  "siguiente": "https://librerias.antonychanes.com/datos/notas-3.json",
+  "datos": [
+    {
+      "nombre": "Marc",
+      "materia": "mates",
+      "nota": 6
+    },
+    {
+      "nombre": "Marc",
+      "materia": "física",
+      "nota": 5
+    },
+    {
+      "nombre": "Marc",
+      "materia": "lengua",
+      "nota": 7
+    }
+  ]
+}

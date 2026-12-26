@@ -1,0 +1,17 @@
+{
+  "pagina": 3,
+  "paginas": 3,
+  "siguiente": null,
+  "datos": [
+    {
+      "nombre": "Aisha",
+      "materia": "mates",
+      "nota": 9
+    },
+    {
+      "nombre": "Aisha",
+      "materia": "física",
+      "nota": 10
+    }
+  ]
+}

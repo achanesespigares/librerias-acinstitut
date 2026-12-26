@@ -56,9 +56,9 @@ Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de
 
 **Parte VI · Con el mundo de fuera**
 
-22. Pedir datos a internet
-23. Devolverlo en Excel
-24. Polars y DuckDB
+22. [Pedir datos a internet](capitulos/22-internet.md)
+23. [Devolverlo en Excel](capitulos/23-excel.md)
+24. [Polars y DuckDB](capitulos/24-polars-duckdb.md)
 
 **Parte VII · Proyectos**
 

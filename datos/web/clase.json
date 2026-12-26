@@ -1,0 +1,37 @@
+{
+  "curso": "2026-27",
+  "alumnos": [
+    {
+      "nombre": "Lucía",
+      "grupo": "2A",
+      "notas": {
+        "mates": 8,
+        "física": 9
+      }
+    },
+    {
+      "nombre": "Marc",
+      "grupo": "2A",
+      "notas": {
+        "mates": 6,
+        "física": 5
+      }
+    },
+    {
+      "nombre": "Aisha",
+      "grupo": "2B",
+      "notas": {
+        "mates": 9,
+        "física": 10
+      }
+    },
+    {
+      "nombre": "Pau",
+      "grupo": "2B",
+      "notas": {
+        "mates": 4.5,
+        "física": 6
+      }
+    }
+  ]
+}

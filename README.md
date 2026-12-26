@@ -2,7 +2,7 @@
 
 Segundo volumen del libro de Python: pandas, NumPy, Matplotlib y otras librerías. El [volumen 1, el lenguaje](https://python.antonychanes.com), va de cero al PCEP y al PCAP.
 
-Se lee en <https://librerias.antonychanes.com>. Es de la colección «Mirar y ver» (AC Institut): Jupyter Book 2 (motor MyST), dos rutas (base y «A fondo»). Siete partes y 26 capítulos previstos; están escritos del 1 al 21.
+Se lee en <https://librerias.antonychanes.com>. Es de la colección «Mirar y ver» (AC Institut): Jupyter Book 2 (motor MyST), dos rutas (base y «A fondo»). Siete partes y 26 capítulos previstos; están escritos del 1 al 24.
 
 ```
 capitulos/                 un fichero por capítulo
@@ -11,6 +11,12 @@ widgets/tabla.mjs          qué le pasa a una tabla de pandas, escena a escena (
 widgets/juntar.mjs         dos tablas se juntan fila a fila, con inner, left, right y outer
 widgets/forma.mjs          la misma información, ancha o larga
 widgets/calendario.mjs     las mismas fechas, por mes, por semana o por día
+widgets/viaje.mjs          una petición, lo que vuelve y lo que dice requests
+widgets/aplana.mjs         de qué línea del JSON sale cada celda
+widgets/hoja.mjs           una hoja de Excel, paso a paso (leída del archivo)
+widgets/tres.mjs           la misma pregunta con pandas, Polars y DuckDB
+widgets/plan.mjs           qué trozos de un Parquet hay que leer
+datos/web/                 lo que se sirve en /datos/ para el capítulo 22
 widgets/arbol.mjs          una expresión de SymPy, como árbol
 widgets/despeja.mjs        la misma fórmula, despejada para la letra que toques
 widgets/biseccion.mjs      partir por la mitad hasta encerrar la solución
@@ -34,7 +40,7 @@ herramientas/tablas.py     dibuja con pandas las escenas de tabla.mjs y lee las 
 herramientas/escenas.py    dibuja con NumPy las escenas de rejilla.mjs
 herramientas/motor.py      baja Pyodide y pandas junto al libro, con su huella comprobada (lo usa la publicación)
 herramientas/vista.py      vista previa en una sola página, sin MyST
-comprobaciones/{01,03,07,12,13,16,19}.py lo que afirman el texto y el solucionario, ejecutado con pandas
+comprobaciones/{01,03,07,12,13,16,19,22}.py lo que afirman el texto y el solucionario, ejecutado con pandas
 ```
 
 Ningún resultado se escribe a mano. Al cambiar el código de un visualizador: `python3 herramientas/graba.py`. Al subir de versión de pandas: lo mismo, y después `comprobaciones/`. La versión del navegador va en `widgets/taller.mjs` y en `herramientas/motor.py`.

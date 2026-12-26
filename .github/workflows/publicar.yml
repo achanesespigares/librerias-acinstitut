@@ -32,6 +32,8 @@ jobs:
         run: npx myst build --html
       - name: Servir Python y las librerías junto al libro (para el taller)
         run: python3 herramientas/motor.py _build/html/pyodide
+      - name: Servir los datos de ejemplo (para el capítulo 22)
+        run: cp -r datos/web _build/html/datos
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

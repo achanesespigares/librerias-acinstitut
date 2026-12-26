@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ejecuta con pandas el código de cada visualizador y guarda en el capítulo lo que sale («visto»).
 
-    pip install pandas==3.1.2 matplotlib==3.11.2 seaborn==0.13.2 sympy==1.14.0 scipy==1.18.1 scikit-learn==1.10.0 && python3 herramientas/graba.py          # escribe
+    pip install pandas==3.1.2 matplotlib==3.11.2 seaborn==0.13.2 sympy==1.14.0 scipy==1.18.1 scikit-learn==1.10.0 requests==2.34.2 openpyxl==3.1.5 polars==2.2.0 duckdb==2.0.1 && python3 herramientas/graba.py          # escribe
     python3 herramientas/graba.py --mira                                # solo dice si algo ha cambiado
 """
 import importlib, json, os, pathlib, re, sys, tempfile
@@ -9,14 +9,14 @@ import numpy as np
 import pandas as pd
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from escenas import escenas
-import ciencias, dibujos, tablas
+import ciencias, dibujos, fuera, tablas
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 T = (RAIZ / "widgets/taller.mjs").read_text()
 exec(re.search(r"# <mira>\n(.*?)# </mira>", T, re.S)[1])            # mira() y ejecuta(), las mismas del navegador
 programa = lambda n: (RAIZ / f"programas/{n}.py").read_text().split("\nprint")[0].strip()   # lo que prepara los datos
 DATOS = programa("12-agrupar")
 
-VERSIONES = {n: {n.lower(): importlib.import_module(n.lower()).__version__} for n in ("pandas", "NumPy", "Matplotlib", "seaborn", "SymPy", "SciPy")}
+VERSIONES = {n: {n.lower(): importlib.import_module(n.lower()).__version__} for n in ("pandas", "NumPy", "Matplotlib", "seaborn", "SymPy", "SciPy", "requests", "openpyxl", "Polars")}
 VERSIONES["scikit-learn"] = {"scikit-learn": importlib.import_module("sklearn").__version__}
 
 
@@ -71,7 +71,7 @@ def grupos(x):
 
 
 def main(escribe):
-    os.chdir(tempfile.mkdtemp())            # algún programa escribe archivos: aquí no estorban
+    fuera.enchufa(); os.chdir(tempfile.mkdtemp())            # algún programa escribe archivos: aquí no estorban
     cambia = 0
     for f in sorted((RAIZ / "capitulos").glob("*.md")):
         t = f.read_text()
@@ -95,6 +95,7 @@ def main(escribe):
             elif m[2] == "calendario": tablas.calendario(c, prepara(programa(c["programa"])))
             elif m[2] == "figura": prepara_dibujo(); dibujos.figura(c, lambda: prepara(programa(c["programa"])), figuras)
             elif m[2] in ("arbol", "despeja", "biseccion", "ajuste", "frontera"): getattr(ciencias, m[2])(c, lambda: prepara(programa(c["programa"])), formula)
+            elif m[2] in ("viaje", "aplana", "hoja", "tres", "plan"): getattr(fuera, m[2])(c, lambda: prepara(programa(c["programa"])), mira)
             elif m[2] == "tramos": dibujos.tramos(c, prepara(programa(c["programa"])))
             else: return m[0]
             return m[1] + json.dumps(c, ensure_ascii=False) + "\n```"

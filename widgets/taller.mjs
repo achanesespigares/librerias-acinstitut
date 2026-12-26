@@ -4,10 +4,15 @@
 // Directiva: {"titulo","etiqueta","idea","datos":"código que prepara la tabla","ejemplos":[{"nombre","codigo","visto":{…}}]}
 // «visto» lo escribe herramientas/graba.py ejecutando el código con pandas: es lo que se ve antes de pulsar Ejecutar.
 const VERSION = "314.0.7", CDN = "https://cdn.jsdelivr.net/pyodide/v" + VERSION + "/full/";
-const SNS = "https://files.pythonhosted.org/packages/83/11/00d3c3dfc25ad54e731d91449895a79e4bf2384dc3ac01809010ba88f6d5/seaborn-0.13.2-py3-none-any.whl";   // no viene en Pyodide
+// No vienen en Pyodide: son Python puro y se cogen de PyPI (herramientas/motor.py los guarda junto al libro).
+const PYPI = {
+  seaborn: "https://files.pythonhosted.org/packages/83/11/00d3c3dfc25ad54e731d91449895a79e4bf2384dc3ac01809010ba88f6d5/seaborn-0.13.2-py3-none-any.whl",
+  et_xmlfile: "https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl",
+  openpyxl: "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl",
+};
 // El mismo Python sirve para el navegador y para herramientas/graba.py, que lo lee de aquí.
 const MIRA = String.raw`# <mira>
-import ast, base64, contextlib, io, json, math, re, sys, warnings
+import ast, base64, contextlib, io, json, math, os, re, sys, warnings
 import numpy as np
 import pandas as pd
 
@@ -91,9 +96,12 @@ def _es_dibujo(v):
         return any(_es_dibujo(x) for x in list(v)[-1:])
     return type(v).__module__.split('.')[0] in ('matplotlib', 'seaborn')
 
+def _hay():
+    return {f: os.stat(f).st_mtime_ns for f in os.listdir('.') if os.path.isfile(f)}
+
 def ejecuta(codigo, ns):
     """Ejecuta el código y devuelve lo que escribe, lo que vale la última línea, los avisos y el error."""
-    r, dicho = {}, io.StringIO()
+    r, dicho, antes = {}, io.StringIO(), _hay()
     if 'matplotlib.pyplot' in sys.modules:
         sys.modules['matplotlib.pyplot'].close('all')
     with warnings.catch_warnings(record=True) as av, contextlib.redirect_stdout(dicho):
@@ -120,6 +128,9 @@ def ejecuta(codigo, ns):
             r['error'] = {'tipo': type(e).__name__, 'texto': (str(e.msg if isinstance(e, SyntaxError) else e).strip().split('\n') or [''])[0][:300], 'linea': n}
     if dicho.getvalue():
         r['dicho'] = dicho.getvalue()[:6000]
+    nuevos = [] if 'error' in r else sorted(f for f, t in _hay().items() if antes.get(f) != t)[:3]
+    if nuevos:
+        r['archivos'] = nuevos
     fig = [] if 'error' in r else figuras()
     if fig:
         r['figuras'] = fig
@@ -133,6 +144,11 @@ const PISTAS = {
   AttributeError: "Esa operación no existe para lo que tienes entre manos. Revisa cómo se escribe.",
   TypeError: "Le pides una cuenta a algo que no la admite, como la media de una columna de texto.",
   SyntaxError: "Python no entiende esa línea. Suele faltar un paréntesis, una comilla o una coma.",
+  HTTPError: "El servidor ha contestado que no. El número dice por qué.",
+  ConnectionError: "No se ha podido llegar. Desde una página web, además, el otro servidor tiene que dar permiso.",
+  MissingSchema: "La dirección tiene que empezar por https://.",
+  ColumnNotFoundError: "Esa columna no está. El mensaje dice cuáles hay.",
+  CatalogException: "DuckDB no encuentra esa tabla. Tiene que ser una variable o un archivo entre comillas.",
   NotImplementedError: "La librería no conoce ninguna receta para esto.",
   ModuleNotFoundError: "Aquí solo están Python, pandas, NumPy y la librería del capítulo.",
 };
@@ -153,7 +169,7 @@ const ESTILOS = `
 .ta-res{ display:grid; gap:12px; border-top:1px solid var(--fila); padding-top:14px; min-height:150px; align-content:start; } .ta-de{ font:600 13px var(--titulo); color:var(--banda); }
 .ta-sc{ overflow-x:auto; } .ta table{ border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums; margin:0; width:auto; } .ta th,.ta td{ text-align:left; padding:6px 14px 6px 0; border:0; border-bottom:1px solid var(--fila); background:none; color:var(--tinta); white-space:nowrap; } .ta .n{ text-align:right; padding:6px 14px; } .ta th{ font-weight:700; } .ta tbody th{ color:var(--acento); } .ta .na{ color:var(--banda); font-style:italic; }
 .ta pre{ margin:0; font:400 14px/1.6 var(--mono); background:var(--fondo); color:var(--tinta); padding:12px 14px; border-radius:8px; overflow-x:auto; }
-.ta-ma{ overflow-x:auto; overflow-y:hidden; padding:6px 2px; font-size:21px; } .ta img{ display:block; max-width:100%; height:auto; margin:0; background:#fff; } @container (max-width:560px){ .ta img.gr{ max-width:none; width:560px; } }
+.ta a.ta-b{ display:inline-flex; align-items:center; text-decoration:none; } .ta-ma{ overflow-x:auto; overflow-y:hidden; padding:6px 2px; font-size:21px; } .ta img{ display:block; max-width:100%; height:auto; margin:0; background:#fff; } @container (max-width:560px){ .ta img.gr{ max-width:none; width:560px; } }
 .ta-err{ background:var(--suave); padding:12px 14px; border-radius:8px; display:grid; gap:6px; } .ta-err b{ color:var(--acento); }
 `;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -172,6 +188,7 @@ function dibuja(r) {
     if (!v.total) h += "<p>La tabla ha salido vacía.</p>";
   }
   (r.figuras || []).forEach(f => { h += '<div class="ta-sc"><img alt="' + esc(f.alt) + '" width="' + f.w + '" height="' + f.h + '"' + (f.w > 560 ? ' class="gr"' : "") + ' src="data:image/' + (f.png ? "png;base64," + f.png : "svg+xml;charset=utf-8," + encodeURIComponent(f.svg)) + '"></div>'; });
+  if (r.archivos) h += r.listos ? '<div class="ta-fila">' + r.archivos.filter(n => r.listos[n]).map(n => '<a class="ta-b" download="' + esc(n) + '" href="' + URL.createObjectURL(new Blob([r.listos[n]])) + '">Descargar ' + esc(n) + "</a>").join("") + "</div>" : "<p>Ha creado <b>" + r.archivos.map(esc).join("</b> y <b>") + "</b>. Pulsa Ejecutar y podrás descargarlo.</p>";
   if (r.error) h += '<div class="ta-err"><p><b>' + esc(r.error.tipo) + "</b>" + (r.error.linea ? ", en la línea " + r.error.linea : "") + "</p><p><code>" + esc(r.error.texto) + "</code></p>" + (pista(r.error) ? "<p>" + esc(pista(r.error)) + "</p>" : "") + "</div>";
   if (r.avisos) h += '<div class="ta-err"><p><b>Aviso.</b> El programa sigue, pero Python te dice esto:</p>' + r.avisos.map(a => "<p><code>" + esc(a) + "</code></p>").join("") + "</div>";
   return h || "<p>No hay nada que enseñar. Para ver un resultado, escribe su nombre en la última línea.</p>";
@@ -186,9 +203,10 @@ function python(con) {
 let py, ns;
 self.onmessage = async ({ data: m }) => { try {
   if (m.mira) { py = await loadPyodide({ indexURL: "${base}" }); self.postMessage({ paso: 1 }); await py.loadPackage("pandas", { messageCallback() {} }); py.runPython(m.mira); self.postMessage({ listo: JSON.parse(py.runPython("import json, numpy; json.dumps({'pandas': pd.__version__, 'numpy': numpy.__version__})")) }); }
-  else if (m.paquetes) { for (const p of m.paquetes) await py.loadPackage(p === "seaborn" ? "${base === CDN ? SNS : base + SNS.split("/").pop()}" : p, { messageCallback() {} });
-    py.runPython(m.prepara); self.postMessage({ listo: JSON.parse(py.runPython("json.dumps({{'sklearn': 'scikit-learn'}.get(k, k): sys.modules[k].__version__ for k in ('pandas', 'numpy', 'matplotlib', 'seaborn', 'sympy', 'scipy', 'sklearn') if k in sys.modules})")) }); }
-  else { py.globals.set("_c", m.codigo); py.globals.set("_d", m.datos); self.postMessage({ hecho: py.runPython("_ns = {'__name__': '__main__'}; exec(_d, _ns); json.dumps(ejecuta(_c, _ns))") }); }
+  else if (m.paquetes) { const PYPI = ${JSON.stringify(Object.fromEntries(Object.entries(PYPI).map(([k, u]) => [k, base === CDN ? u : base + u.split("/").pop()])))}; for (const p of m.paquetes) await py.loadPackage(PYPI[p] || p, { messageCallback() {} });
+    py.runPython(m.prepara); self.postMessage({ listo: JSON.parse(py.runPython("json.dumps({{'sklearn': 'scikit-learn'}.get(k, k): sys.modules[k].__version__ for k in ('pandas', 'numpy', 'matplotlib', 'seaborn', 'sympy', 'scipy', 'sklearn', 'requests', 'openpyxl', 'polars', 'duckdb') if k in sys.modules})")) }); }
+  else { py.globals.set("_c", m.codigo); py.globals.set("_d", m.datos); const hecho = py.runPython("_ns = {'__name__': '__main__'}; exec(_d, _ns); json.dumps(ejecuta(_c, _ns))"), archivos = {};
+    for (const n of JSON.parse(hecho).archivos || []) { const d = py.FS.readFile(py.FS.cwd() + "/" + n); if (d.length < 5e6) archivos[n] = d; } self.postMessage({ hecho, archivos }); }
 } catch (e) { self.postMessage({ fallo: String(e) }); } };`], { type: "text/javascript" })), { type: "module" });
     w.onmessage = ({ data: m }) => { if (m.paso) yo.avisa && yo.avisa("Python ya está. Ahora, pandas…"); else if (m.listo) { yo.version = m.listo; si(); } else no(new Error(m.fallo)); };
     w.onerror = e => no(new Error(e.message || "carga")); w.postMessage({ mira: MIRA });
@@ -202,16 +220,19 @@ const CON = {
   seaborn: [["matplotlib", "seaborn"], "prepara_dibujo(); import seaborn"],
   sympy: [["sympy"], "import sympy; formula(sympy.sqrt(2))"],
   scipy: [["matplotlib", "scipy"], "prepara_dibujo(); import scipy.optimize, scipy.integrate, scipy.stats"],
+  requests: [["requests"], "import requests; requests.Session()"],
+  openpyxl: [["et_xmlfile", "openpyxl"], "import openpyxl.styles, openpyxl.formatting.rule; pd.DataFrame({'a': [1]}).to_excel(io.BytesIO())"],
+  polars: [["polars", "duckdb"], "import polars, duckdb; duckdb.sql('select 1').fetchall()"],
   "scikit-learn": [["matplotlib", "scikit-learn"], "prepara_dibujo(); import sklearn.datasets, sklearn.neighbors, sklearn.tree, sklearn.model_selection, sklearn.pipeline, sklearn.preprocessing, sklearn.metrics, sklearn.dummy"],
 };
 function pide(con) {
   const yo = PY; yo.tiene = yo.tiene || new Set(); if (!CON[con] || yo.tiene.has(con)) return;
-  yo.avisa && yo.avisa("pandas ya está. Ahora, " + CON[con][0].map(p => ({ matplotlib: "Matplotlib", sympy: "SymPy", scipy: "SciPy" }[p] || p)).join(" y ") + ": unos segundos más…");
+  yo.avisa && yo.avisa("pandas ya está. Ahora, " + CON[con][0].map(p => ({ matplotlib: "Matplotlib", sympy: "SymPy", scipy: "SciPy", polars: "Polars", duckdb: "DuckDB" }[p] || p)).filter(p => p !== "et_xmlfile").join(" y ") + ": unos segundos más…");
   return new Promise((si, no) => { yo.w.onmessage = ({ data: m }) => { if (m.listo) { yo.version = m.listo; yo.tiene.add(con); si(); } else no(new Error(m.fallo)); }; yo.w.postMessage({ paquetes: CON[con][0], prepara: CON[con][1] }); });
 }
 const corre = (codigo, datos) => new Promise((si, no) => {
   const w = PY.w, r = setTimeout(() => { w.terminate(); PY = null; no(new Error("tiempo")); }, 15000);
-  w.onmessage = ({ data: m }) => { clearTimeout(r); m.hecho ? si(JSON.parse(m.hecho)) : no(new Error(m.fallo)); };
+  w.onmessage = ({ data: m }) => { clearTimeout(r); m.hecho ? si({ ...JSON.parse(m.hecho), listos: m.archivos }) : no(new Error(m.fallo)); };
   w.postMessage({ codigo, datos });
 });
 let NUM = 0;

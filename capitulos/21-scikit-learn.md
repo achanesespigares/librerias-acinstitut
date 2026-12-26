@@ -243,7 +243,7 @@ Los datos son del repositorio de la Universidad de California en Irvine: 178 vin
 
 Los vinos venían dentro de la librería. En la vida real nadie te da la tabla hecha: está en un archivo ajeno, en una web o en el servidor de alguien.
 
-¿Cómo se le piden los datos a otro ordenador? Es el capítulo 22.
+¿Cómo se le piden los datos a otro ordenador? Es el [capítulo 22](22-internet.md).
 
 ## Ejercicios
 
