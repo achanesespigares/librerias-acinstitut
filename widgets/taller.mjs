@@ -4,9 +4,11 @@
 // Directiva: {"titulo","etiqueta","idea","datos":"código que prepara la tabla","ejemplos":[{"nombre","codigo","visto":{…}}]}
 // «visto» lo escribe herramientas/graba.py ejecutando el código con pandas: es lo que se ve antes de pulsar Ejecutar.
 const VERSION = "314.0.7", CDN = "https://cdn.jsdelivr.net/pyodide/v" + VERSION + "/full/";
+const SNS = "https://files.pythonhosted.org/packages/83/11/00d3c3dfc25ad54e731d91449895a79e4bf2384dc3ac01809010ba88f6d5/seaborn-0.13.2-py3-none-any.whl";   // no viene en Pyodide
 // El mismo Python sirve para el navegador y para herramientas/graba.py, que lo lee de aquí.
 const MIRA = String.raw`# <mira>
-import ast, contextlib, io, json, math, warnings
+import ast, base64, contextlib, io, json, math, re, sys, warnings
+import numpy as np
 import pandas as pd
 
 def _columna(s):
@@ -34,18 +36,55 @@ def mira(v, tope=30):
     num = [pd.api.types.is_numeric_dtype(d) for d in t.dtypes]
     return {'indice': nombres, 'columnas': [str(c) for c in t.columns], 'num': num, 'filas': filas[:tope], 'total': len(filas)}
 
+def prepara_dibujo():
+    """Matplotlib dibuja en SVG, con figuras algo más pequeñas para que se lean en un móvil. show() no abre ventanas."""
+    import matplotlib
+    matplotlib.use('svg')
+    matplotlib.rcParams.update({'svg.fonttype': 'none', 'svg.hashsalt': 'ac', 'figure.figsize': (4.8, 3.3), 'font.size': 11, 'figure.max_open_warning': 0})
+    import matplotlib.pyplot as plt
+    plt.show = lambda *a, **k: None
+
+def figuras(tope=3):
+    """Las figuras abiertas, como texto SVG (o PNG, si son enormes), con una descripción para quien no las ve."""
+    plt = sys.modules.get('matplotlib.pyplot')
+    if plt is None:
+        return []
+    sal = []
+    for n in plt.get_fignums()[:tope]:
+        f, s = plt.figure(n), io.StringIO()
+        f.savefig(s, format='svg', bbox_inches='tight', metadata={'Date': None})
+        t = re.sub(r'<metadata>.*?</metadata>|<!--.*?-->|<\?xml.*?\?>|<!DOCTYPE.*?>', '', s.getvalue(), flags=re.S)
+        t = re.sub(r'\s*\n\s*', ' ', t).replace('> <', '><').strip()
+        w, h = (round(float(x) * 4 / 3) for x in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', t).groups())
+        ejes = [' · '.join(x for x in (a.get_title() or a.get_title('left'), a.get_xlabel() and 'horizontal: ' + a.get_xlabel(), a.get_ylabel() and 'vertical: ' + a.get_ylabel()) if x) for a in f.axes]
+        r = {'w': w, 'h': h, 'alt': 'Gráfico. ' + ('; '.join(x for x in ejes if x) or 'No tiene título ni nombres en los ejes.')}
+        if len(t) > 600000:
+            b = io.BytesIO(); f.savefig(b, format='png', dpi=130, bbox_inches='tight'); r['png'] = base64.b64encode(b.getvalue()).decode()
+        else:
+            r['svg'] = t
+        sal.append(r)
+    return sal
+
+def _es_dibujo(v):
+    if isinstance(v, (list, tuple, np.ndarray)) and len(v):
+        return any(_es_dibujo(x) for x in list(v)[-1:])
+    return type(v).__module__.split('.')[0] in ('matplotlib', 'seaborn')
+
 def ejecuta(codigo, ns):
     """Ejecuta el código y devuelve lo que escribe, lo que vale la última línea, los avisos y el error."""
     r, dicho = {}, io.StringIO()
+    if 'matplotlib.pyplot' in sys.modules:
+        sys.modules['matplotlib.pyplot'].close('all')
     with warnings.catch_warnings(record=True) as av, contextlib.redirect_stdout(dicho):
         warnings.simplefilter('always')
+        warnings.simplefilter('ignore', PendingDeprecationWarning)
         try:
             arbol = ast.parse(codigo)
             ultima = arbol.body.pop() if arbol.body and isinstance(arbol.body[-1], ast.Expr) else None
             exec(compile(arbol, '<taller>', 'exec'), ns)
             if ultima is not None:
                 v = eval(compile(ast.Expression(ultima.value), '<taller>', 'eval'), ns)
-                if v is not None:
+                if v is not None and not _es_dibujo(v):
                     r['valor'] = mira(v)
         except BaseException as e:
             n = e.lineno if isinstance(e, SyntaxError) else None
@@ -57,6 +96,9 @@ def ejecuta(codigo, ns):
             r['error'] = {'tipo': type(e).__name__, 'texto': (str(e.msg if isinstance(e, SyntaxError) else e).strip().split('\n') or [''])[0][:300], 'linea': n}
     if dicho.getvalue():
         r['dicho'] = dicho.getvalue()[:6000]
+    fig = [] if 'error' in r else figuras()
+    if fig:
+        r['figuras'] = fig
     if av:
         r['avisos'] = sorted({x.category.__name__ + ': ' + str(x.message).strip().split('\n')[0] for x in av})[:3]
     return r
@@ -67,8 +109,9 @@ const PISTAS = {
   AttributeError: "Esa operación no existe para lo que tienes entre manos. Revisa cómo se escribe.",
   TypeError: "Le pides una cuenta a algo que no la admite, como la media de una columna de texto.",
   SyntaxError: "Python no entiende esa línea. Suele faltar un paréntesis, una comilla o una coma.",
-  ModuleNotFoundError: "Aquí solo están Python, pandas y NumPy.",
+  ModuleNotFoundError: "Aquí solo están Python, pandas y NumPy. En los capítulos de gráficos, también Matplotlib, y en el de seaborn, seaborn.",
 };
+const pista = e => e.tipo === "TypeError" && /missing .* argument/.test(e.texto) ? "Falta un dato entre los paréntesis. El mensaje dice cómo se llama." : PISTAS[e.tipo];
 const ESTILOS = `
 .ta{ --acento:#7A1F36; --suave:#F6F0EE; --oscuro:#5A1628; --banda:#5F5F5F; --fila:#D4D4D4; --fondo:#F4F4F4; --sub:#333; --tinta:#111;
   --titulo:"Montserrat","Helvetica Neue",Arial,sans-serif; --texto:"Arimo","Liberation Sans",Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -85,6 +128,7 @@ const ESTILOS = `
 .ta-res{ display:grid; gap:12px; border-top:1px solid var(--fila); padding-top:14px; min-height:150px; align-content:start; } .ta-de{ font:600 13px var(--titulo); color:var(--banda); }
 .ta-sc{ overflow-x:auto; } .ta table{ border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums; margin:0; width:auto; } .ta th,.ta td{ text-align:left; padding:6px 14px 6px 0; border:0; border-bottom:1px solid var(--fila); background:none; color:var(--tinta); white-space:nowrap; } .ta .n{ text-align:right; padding:6px 14px; } .ta th{ font-weight:700; } .ta tbody th{ color:var(--acento); } .ta .na{ color:var(--banda); font-style:italic; }
 .ta pre{ margin:0; font:400 14px/1.6 var(--mono); background:var(--fondo); color:var(--tinta); padding:12px 14px; border-radius:8px; overflow-x:auto; }
+.ta img{ display:block; max-width:100%; height:auto; margin:0; background:#fff; } @container (max-width:560px){ .ta img.gr{ max-width:none; width:560px; } }
 .ta-err{ background:var(--suave); padding:12px 14px; border-radius:8px; display:grid; gap:6px; } .ta-err b{ color:var(--acento); }
 `;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -101,27 +145,36 @@ function dibuja(r) {
     if (v.total > v.filas.length) h += "<p>Se ven " + v.filas.length + " de " + v.total + " filas.</p>";
     if (!v.total) h += "<p>La tabla ha salido vacía.</p>";
   }
-  if (r.error) h += '<div class="ta-err"><p><b>' + esc(r.error.tipo) + "</b>" + (r.error.linea ? ", en la línea " + r.error.linea : "") + "</p><p><code>" + esc(r.error.texto) + "</code></p>" + (PISTAS[r.error.tipo] ? "<p>" + esc(PISTAS[r.error.tipo]) + "</p>" : "") + "</div>";
+  (r.figuras || []).forEach(f => { h += '<div class="ta-sc"><img alt="' + esc(f.alt) + '" width="' + f.w + '" height="' + f.h + '"' + (f.w > 560 ? ' class="gr"' : "") + ' src="data:image/' + (f.png ? "png;base64," + f.png : "svg+xml;charset=utf-8," + encodeURIComponent(f.svg)) + '"></div>'; });
+  if (r.error) h += '<div class="ta-err"><p><b>' + esc(r.error.tipo) + "</b>" + (r.error.linea ? ", en la línea " + r.error.linea : "") + "</p><p><code>" + esc(r.error.texto) + "</code></p>" + (pista(r.error) ? "<p>" + esc(pista(r.error)) + "</p>" : "") + "</div>";
   if (r.avisos) h += '<div class="ta-err"><p><b>Aviso.</b> El programa sigue, pero Python te dice esto:</p>' + r.avisos.map(a => "<p><code>" + esc(a) + "</code></p>").join("") + "</div>";
   return h || "<p>No hay nada que enseñar. Para ver un resultado, escribe su nombre en la última línea.</p>";
 }
 // Un solo Python por página, que se carga la primera vez que alguien pulsa Ejecutar.
 let PY = null;
-function python() {
-  if (PY) return PY.listo;
+function python(con) {
+  if (PY) return PY.listo.then(() => pide(con));
   const yo = PY = { w: null }, local = new URL("../pyodide/", import.meta.url).href;
   yo.listo = fetch(local + "pyodide.mjs", { method: "HEAD" }).then(r => r.ok ? local : CDN).catch(() => CDN).then(base => new Promise((si, no) => {
     const w = yo.w = new Worker(URL.createObjectURL(new Blob([`import { loadPyodide } from "${base}pyodide.mjs";
 let py, ns;
 self.onmessage = async ({ data: m }) => { try {
   if (m.mira) { py = await loadPyodide({ indexURL: "${base}" }); self.postMessage({ paso: 1 }); await py.loadPackage("pandas", { messageCallback() {} }); py.runPython(m.mira); self.postMessage({ listo: JSON.parse(py.runPython("import json, numpy; json.dumps({'pandas': pd.__version__, 'numpy': numpy.__version__})")) }); }
+  else if (m.con) { await py.loadPackage("matplotlib", { messageCallback() {} }); if (m.con === "seaborn") await py.loadPackage("${base === CDN ? SNS : base + SNS.split("/").pop()}", { messageCallback() {} });
+    py.runPython("prepara_dibujo()" + (m.con === "seaborn" ? "; import seaborn" : "")); self.postMessage({ listo: JSON.parse(py.runPython("json.dumps({k: sys.modules[k].__version__ for k in ('pandas', 'numpy', 'matplotlib', 'seaborn') if k in sys.modules})")) }); }
   else { py.globals.set("_c", m.codigo); py.globals.set("_d", m.datos); self.postMessage({ hecho: py.runPython("_ns = {'__name__': '__main__'}; exec(_d, _ns); json.dumps(ejecuta(_c, _ns))") }); }
 } catch (e) { self.postMessage({ fallo: String(e) }); } };`], { type: "text/javascript" })), { type: "module" });
     w.onmessage = ({ data: m }) => { if (m.paso) yo.avisa && yo.avisa("Python ya está. Ahora, pandas…"); else if (m.listo) { yo.version = m.listo; si(); } else no(new Error(m.fallo)); };
     w.onerror = e => no(new Error(e.message || "carga")); w.postMessage({ mira: MIRA });
   }));
   yo.listo.catch(() => { if (yo.w) yo.w.terminate(); if (PY === yo) PY = null; });
-  return yo.listo;
+  return yo.listo.then(() => pide(con));
+}
+// Los gráficos pesan: solo se cargan en los talleres que dibujan.
+function pide(con) {
+  const yo = PY; if (!con || yo.con === con || yo.con === "seaborn") return;
+  yo.avisa && yo.avisa("pandas ya está. Ahora, los gráficos: unos segundos más…");
+  return new Promise((si, no) => { yo.w.onmessage = ({ data: m }) => { if (m.listo) { yo.version = m.listo; yo.con = con; si(); } else no(new Error(m.fallo)); }; yo.w.postMessage({ con }); });
 }
 const corre = (codigo, datos) => new Promise((si, no) => {
   const w = PY.w, r = setTimeout(() => { w.terminate(); PY = null; no(new Error("tiempo")); }, 15000);
@@ -140,20 +193,20 @@ function render({ model, el }) {
   let i = 0;
   const alto = () => { c.rows = Math.min(16, Math.max(4, c.value.split("\n").length + 1)); };
   const LIB = model.get("libreria") || "pandas";
-  const pon = () => { c.value = E[i].codigo; alto(); est.textContent = ""; res.innerHTML = E[i].visto ? '<p class="ta-de">Resultado guardado, con ' + LIB + " " + esc(E[i].visto[LIB === "NumPy" ? "numpy" : "pandas"]) + "</p>" + dibuja(E[i].visto) : ""; };
+  const pon = () => { c.value = E[i].codigo; alto(); est.textContent = ""; res.innerHTML = E[i].visto ? '<p class="ta-de">Resultado guardado, con ' + LIB + " " + esc(E[i].visto[LIB.toLowerCase()]) + "</p>" + dibuja(E[i].visto) : ""; };
   if (q("select")) q("select").onchange = e => { i = +e.target.value; pon(); };
   d.onclick = pon; c.oninput = alto;
   c.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); b.click(); } };
   b.onclick = async () => {
     b.disabled = true; est.textContent = PY && PY.version ? "Ejecutando…" : "Descargando Python. La primera vez tarda un poco…";
     try {
-      const espera = python(); PY.avisa = t => { est.textContent = t; };
+      const espera = python({ matplotlib: "matplotlib", seaborn: "seaborn" }[LIB.toLowerCase()]); PY.avisa = t => { est.textContent = t; };
       await espera; est.textContent = "Ejecutando…";
       const r = await corre(c.value, datos); est.textContent = "Hecho.";
-      res.innerHTML = '<p class="ta-de">Ejecutado ahora en tu navegador, con ' + LIB + " " + esc(PY.version[LIB === "NumPy" ? "numpy" : "pandas"]) + "</p>" + dibuja(r);
+      res.innerHTML = '<p class="ta-de">Ejecutado ahora en tu navegador, con ' + LIB + " " + esc(PY.version[LIB.toLowerCase()]) + "</p>" + dibuja(r);
     } catch (e) {
       est.textContent = "";
-      res.innerHTML = '<div class="ta-err"><p>' + (e.message === "tiempo" ? "<b>Lo he parado.</b> Llevaba 15 segundos. ¿Hay un bucle que no termina?" : "<b>Aquí no se ha podido cargar Python.</b> Hace falta conexión la primera vez, y algunas páginas no dejan descargarlo. Puedes copiar el código y probarlo en tu ordenador.") + "</p></div>" + (E[i].visto && c.value === E[i].codigo ? '<p class="ta-de">Resultado guardado, con ' + LIB + " " + esc(E[i].visto[LIB === "NumPy" ? "numpy" : "pandas"]) + "</p>" + dibuja(E[i].visto) : "");
+      res.innerHTML = '<div class="ta-err"><p>' + (e.message === "tiempo" ? "<b>Lo he parado.</b> Llevaba 15 segundos. ¿Hay un bucle que no termina?" : "<b>Aquí no se ha podido cargar Python.</b> Hace falta conexión la primera vez, y algunas páginas no dejan descargarlo. Puedes copiar el código y probarlo en tu ordenador.") + "</p></div>" + (E[i].visto && c.value === E[i].codigo ? '<p class="ta-de">Resultado guardado, con ' + LIB + " " + esc(E[i].visto[LIB.toLowerCase()]) + "</p>" + dibuja(E[i].visto) : "");
     }
     b.disabled = false;
   };

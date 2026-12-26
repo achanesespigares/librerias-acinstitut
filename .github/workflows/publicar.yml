@@ -30,7 +30,7 @@ jobs:
         run: npm ci
       - name: Construir el libro
         run: npx myst build --html
-      - name: Servir Python y pandas junto al libro (para el taller)
+      - name: Servir Python, pandas y los gráficos junto al libro (para el taller)
         run: python3 herramientas/motor.py _build/html/pyodide
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

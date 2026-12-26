@@ -162,7 +162,7 @@ Sin `tz` saldría un día entero, porque pandas no sabe de qué reloj hablas. Co
 
 Ya sabes leer una tabla, limpiarla, partirla, juntarla y ponerla en el calendario. El resultado son columnas de números.
 
-Pero ¿en qué semana trabajaste más? Hay que leerlos todos para saberlo. En un dibujo se vería al momento. Es el capítulo 16, con el primer gráfico.
+Pero ¿en qué semana trabajaste más? Hay que leerlos todos para saberlo. En un dibujo se vería al momento. Es el [capítulo 16](16-primer-grafico.md), con el primer gráfico.
 
 ## Ejercicios
 

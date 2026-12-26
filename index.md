@@ -44,9 +44,9 @@ Los capítulos con enlace ya se pueden leer. Los demás irán llegando. Antes de
 
 **Parte IV · Dibujar**
 
-16. El primer gráfico
-17. Qué gráfico toca
-18. Gráficos con seaborn
+16. [El primer gráfico](capitulos/16-primer-grafico.md)
+17. [Qué gráfico toca](capitulos/17-que-grafico.md)
+18. [Gráficos con seaborn](capitulos/18-seaborn.md)
 
 **Parte V · Matemáticas y ciencias**
 

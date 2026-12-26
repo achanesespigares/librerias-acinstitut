@@ -164,7 +164,7 @@ La siguiente tabla ancha que te llegará tendrá los meses en los títulos: ener
 
 Los ordenas, y sale abril antes que enero. Una fecha no es un texto. ¿Qué es? Es el [capítulo 15](15-fechas.md), todo «A fondo».
 
-Si vas por la ruta base, el siguiente es el capítulo 16, con el primer gráfico.
+Si vas por la ruta base, el siguiente es el [capítulo 16](16-primer-grafico.md), con el primer gráfico.
 
 ## Ejercicios
 
