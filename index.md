@@ -63,6 +63,12 @@ Antes de empezar, mira [cómo leer este libro](capitulos/00-como-leer.md).
 25. [El informe del trimestre](capitulos/25-informe.md)
 26. [Medidas de laboratorio](capitulos/26-laboratorio.md)
 
+:::{note} Cómo citar este libro
+Chanes Espigares, A. (2026). *Mirar y ver · Python · cómo piensa una tabla. Volumen 2: Las librerías* (versión 0.1.0). AC Institut. [https://doi.org/10.5281/zenodo.25659358](https://zenodo.org/records/25659358)
+
+Esa versión está guardada en Zenodo y no cambia. Para recomendar el libro, usa [https://doi.org/10.5281/zenodo.25659357](https://zenodo.org/records/25659357), que lleva siempre a la última.
+:::
+
 :::{note} Licencia
 Texto, diagramas, diseño y taller: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es) © Antonio Chanes Espigares. Además, los programas de ejemplo del libro y del taller pueden copiarse, modificarse y compartirse libremente para aprender o enseñar.
 :::

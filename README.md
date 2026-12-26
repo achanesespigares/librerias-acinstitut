@@ -1,5 +1,7 @@
 # Mirar y ver · Python · cómo piensa una tabla. Volumen 2: Las librerías
 
+[![DOI](https://zenodo.org/badge/github/1511876304.svg)](https://doi.org/10.5281/zenodo.25659357)
+
 Segundo volumen del libro de Python: pandas, NumPy, Matplotlib y otras librerías. El [volumen 1, el lenguaje](https://python.antonychanes.com), va de cero al PCEP y al PCAP.
 
 Se lee en <https://librerias.antonychanes.com>. Es de la colección «Mirar y ver» (AC Institut): Jupyter Book 2 (motor MyST), dos rutas (base y «A fondo»). Siete partes y 26 capítulos.
@@ -51,7 +53,9 @@ Ningún resultado se escribe a mano. Al cambiar el código de un visualizador: `
 
 ## Cómo citarlo
 
-Chanes Espigares, A. (2026). *Mirar y ver · Python · cómo piensa una tabla. Volumen 2: Las librerías* (versión 0.1.0). AC Institut. <https://librerias.antonychanes.com>
+Chanes Espigares, A. (2026). *Mirar y ver · Python · cómo piensa una tabla. Volumen 2: Las librerías* (versión 0.1.0). AC Institut. <https://doi.org/10.5281/zenodo.25659358>
+
+Ese DOI lleva siempre a la 0.1.0. Para recomendar el libro en general, usa <https://doi.org/10.5281/zenodo.25659357>, que lleva a la última versión.
 
 ## Licencia
 
