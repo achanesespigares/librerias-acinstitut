@@ -62,3 +62,7 @@ Antes de empezar, mira [cómo leer este libro](capitulos/00-como-leer.md).
 
 25. [El informe del trimestre](capitulos/25-informe.md)
 26. [Medidas de laboratorio](capitulos/26-laboratorio.md)
+
+:::{note} Licencia
+Texto, diagramas, diseño y taller: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es) © Antonio Chanes Espigares. Además, los programas de ejemplo del libro y del taller pueden copiarse, modificarse y compartirse libremente para aprender o enseñar.
+:::
